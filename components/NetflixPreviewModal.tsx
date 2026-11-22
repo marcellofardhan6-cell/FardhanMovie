@@ -48,8 +48,8 @@ interface DetailApiResponse {
 const SERVERS = [
   { id: "cinesrc", name: "Server 1" },
   { id: "vidlink", name: "Server 2" },
-  { id: "nontongo", name: "Server 3" },
-  { id: "twoembed", name: "Server 4" },
+  { id: "vidsrcsh", name: "Server 3" },
+  { id: "nontongo", name: "Server 4" },
   { id: "vidsrcsu", name: "Server 5" },
   { id: "abyss", name: "Server 6" },
 ] as const;
@@ -942,7 +942,7 @@ export default function NetflixPreviewModal() {
         setIsTheaterOpen(Boolean(autoPlay));
 
         // Restore server from URL or sessionStorage if previously selected
-        const validServers = ["cinesrc", "vidlink", "nontongo", "twoembed", "vidsrcsu", "abyss"] as const;
+        const validServers = ["cinesrc", "vidlink", "vidsrcsh", "nontongo", "vidsrcsu", "abyss"] as const;
         let chosenServer: typeof validServers[number] = "cinesrc";
         if (typeof window !== "undefined") {
           const urlServer = new URLSearchParams(window.location.search).get("server");
@@ -1038,14 +1038,14 @@ export default function NetflixPreviewModal() {
       ? resolvedType === "tv"
         ? `https://vidlink.pro/tv/${idStr}/${selectedSeason}/${selectedEpisode}?primaryColor=e50914&secondaryColor=12141a&iconColor=e50914&autoplay=true`
         : `https://vidlink.pro/movie/${idStr}?primaryColor=e50914&secondaryColor=12141a&iconColor=e50914&autoplay=true`
+      : activeServer === "vidsrcsh"
+      ? resolvedType === "tv"
+        ? `https://vidsrc.sh/embed/tv/${idStr}/${selectedSeason}/${selectedEpisode}`
+        : `https://vidsrc.sh/embed/movie/${idStr}`
       : activeServer === "nontongo"
       ? resolvedType === "tv"
         ? `https://nontongo.win/embed/tv/${idStr}/${selectedSeason}/${selectedEpisode}`
         : `https://nontongo.win/embed/movie/${idStr}`
-      : activeServer === "twoembed"
-      ? resolvedType === "tv"
-        ? `https://www.2embed.cc/embedtv/${idStr}&s=${selectedSeason}&e=${selectedEpisode}`
-        : `https://www.2embed.cc/embed/${idStr}`
       : activeServer === "vidsrcsu"
       ? resolvedType === "tv"
         ? `https://vidsrc.su/embed/tv/${idStr}/${selectedSeason}/${selectedEpisode}`

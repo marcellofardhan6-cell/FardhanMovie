@@ -187,8 +187,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <link rel="preconnect" href="https://a.cineflix.st" crossOrigin="anonymous" />
         <link rel="preconnect" href="https://a2.cineflix.st" crossOrigin="anonymous" />
         <link rel="preconnect" href="https://vidlink.pro" crossOrigin="anonymous" />
+        <link rel="preconnect" href="https://vidsrc.sh" crossOrigin="anonymous" />
         <link rel="preconnect" href="https://nontongo.win" crossOrigin="anonymous" />
-        <link rel="preconnect" href="https://www.2embed.cc" crossOrigin="anonymous" />
         <link rel="preconnect" href="https://vidsrc.su" crossOrigin="anonymous" />
         <link rel="preconnect" href="https://player.abyssplayer.com" crossOrigin="anonymous" />
         <link rel="dns-prefetch" href="https://image.tmdb.org" />
@@ -196,8 +196,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <link rel="dns-prefetch" href="https://a.cineflix.st" />
         <link rel="dns-prefetch" href="https://a2.cineflix.st" />
         <link rel="dns-prefetch" href="https://vidlink.pro" />
+        <link rel="dns-prefetch" href="https://vidsrc.sh" />
         <link rel="dns-prefetch" href="https://nontongo.win" />
-        <link rel="dns-prefetch" href="https://www.2embed.cc" />
         <link rel="dns-prefetch" href="https://vidsrc.su" />
         <link rel="dns-prefetch" href="https://player.abyssplayer.com" />
         <link rel="icon" type="image/x-icon" href="/favicon.ico" />
