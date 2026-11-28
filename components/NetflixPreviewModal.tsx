@@ -283,6 +283,8 @@ export default function NetflixPreviewModal() {
   const [isNativeFullscreen, setIsNativeFullscreen] = useState(false);
   const [isForceLandscape, setIsForceLandscape] = useState(false);
   const controlsTimeoutRef = useRef<NodeJS.Timeout | null>(null);
+  const sensorArmedAtRef = useRef<number>(0);
+  const lastSensorPosRef = useRef<{ x: number; y: number } | null>(null);
   const theaterContainerRef = useRef<HTMLDivElement | null>(null);
   const theaterIframeRef = useRef<HTMLIFrameElement | null>(null);
   const currentTimeRef = useRef<number>(0);
@@ -735,6 +737,8 @@ export default function NetflixPreviewModal() {
     controlsTimeoutRef.current = setTimeout(() => {
       setIsMobileServerDrawerOpen((drawerOpen) => {
         if (!drawerOpen) {
+          sensorArmedAtRef.current = Date.now() + 180;
+          lastSensorPosRef.current = null;
           setControlsVisible(false);
         }
         return drawerOpen;
@@ -1105,14 +1109,34 @@ export default function NetflixPreviewModal() {
           onClick={handleUserActivity}
           onTouchStart={handleUserActivity}
         >
-          {/* Invisible/Subtle Top Hover Detection Strip to instantly reveal controls when cursor/finger nears the top */}
-          <div
-            className="absolute top-0 inset-x-0 h-16 sm:h-20 z-40 cursor-pointer pointer-events-auto"
-            onMouseEnter={handleUserActivity}
-            onMouseMove={handleUserActivity}
-            onTouchStart={handleUserActivity}
-            onClick={handleUserActivity}
-          />
+          {/* Full-screen wake-up sensor (active ONLY while controls are hidden):
+              - Desktop: moving cursor >= 3px anywhere on the screen instantly reveals the top bar and unmounts this layer
+              - Mobile: tapping anywhere on the screen instantly reveals the top bar and unmounts this layer */}
+          {!controlsVisible && (
+            <div
+              className="absolute inset-0 z-30 bg-transparent"
+              onPointerMove={(e) => {
+                if (e.pointerType === "touch") return;
+                const now = Date.now();
+                const pos = { x: e.clientX, y: e.clientY };
+                if (now < sensorArmedAtRef.current || !lastSensorPosRef.current) {
+                  lastSensorPosRef.current = pos;
+                  return;
+                }
+                const dx = Math.abs(pos.x - lastSensorPosRef.current.x);
+                const dy = Math.abs(pos.y - lastSensorPosRef.current.y);
+                if (dx >= 3 || dy >= 3) {
+                  handleUserActivity();
+                }
+              }}
+              onPointerDown={() => {
+                handleUserActivity();
+              }}
+              onTouchStart={() => {
+                handleUserActivity();
+              }}
+            />
+          )}
 
           {/* Minimal floating server chip when top bar is hidden - solid background (no backdrop-blur/pulse) to avoid GPU video stutter */}
           {!controlsVisible && (
@@ -1120,7 +1144,7 @@ export default function NetflixPreviewModal() {
               type="button"
               onClick={(e) => {
                 e.stopPropagation();
-                setControlsVisible(true);
+                handleUserActivity();
                 if (typeof window !== "undefined" && window.innerWidth < 640) {
                   setIsMobileServerDrawerOpen(true);
                 }
@@ -1144,6 +1168,8 @@ export default function NetflixPreviewModal() {
                 ? "opacity-100 translate-y-0 pointer-events-auto"
                 : "opacity-0 -translate-y-2 pointer-events-none"
             }`}
+            onMouseEnter={handleUserActivity}
+            onMouseMove={handleUserActivity}
             onClick={(e) => e.stopPropagation()}
           >
             {/* Left: Back & Title info */}
