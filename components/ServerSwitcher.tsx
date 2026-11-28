@@ -34,10 +34,10 @@ function buildServerUrl(server: Server, props: Props, isAnimeTheme?: boolean, st
       return type === "movie"
         ? `https://cinesrc.st/embed/movie/${id}`
         : `https://cinesrc.st/embed/tv/${id}?s=${season}&e=${episode}`;
-    case "vidsrcsh":
+    case "vidzee":
       return type === "movie"
-        ? `https://vidsrc.sh/embed/movie/${id}`
-        : `https://vidsrc.sh/embed/tv/${id}/${season}/${episode}`;
+        ? `https://player.vidzee.wtf/embed/movie/${id}`
+        : `https://player.vidzee.wtf/embed/tv/${id}/${season}/${episode}`;
     case "autoembed":
       return type === "movie"
         ? `https://autoembed.me/movie/tmdb/${id}`
@@ -61,7 +61,7 @@ function buildServerUrl(server: Server, props: Props, isAnimeTheme?: boolean, st
 
 const SERVERS: Server[] = [
   { id: 1, name: "Server 1", key: "cinesrc" },
-  { id: 2, name: "Server 2", key: "vidsrcsh" },
+  { id: 2, name: "Server 2", key: "vidzee" },
   { id: 3, name: "Server 3", key: "autoembed" },
   { id: 4, name: "Server 4", key: "vidfast" },
   { id: 5, name: "Server 5", key: "vidlink" },

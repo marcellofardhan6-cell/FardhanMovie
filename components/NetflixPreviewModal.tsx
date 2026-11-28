@@ -47,7 +47,7 @@ interface DetailApiResponse {
 
 const SERVERS = [
   { id: "cinesrc", name: "Server 1" },
-  { id: "vidsrcsh", name: "Server 2" },
+  { id: "vidzee", name: "Server 2" },
   { id: "autoembed", name: "Server 3" },
   { id: "vidfast", name: "Server 4" },
   { id: "vidlink", name: "Server 5" },
@@ -942,7 +942,7 @@ export default function NetflixPreviewModal() {
         setIsTheaterOpen(Boolean(autoPlay));
 
         // Restore server from URL or sessionStorage if previously selected
-        const validServers = ["cinesrc", "vidsrcsh", "autoembed", "vidfast", "vidlink", "abyss"] as const;
+        const validServers = ["cinesrc", "vidzee", "autoembed", "vidfast", "vidlink", "abyss"] as const;
         let chosenServer: typeof validServers[number] = "cinesrc";
         if (typeof window !== "undefined") {
           const urlServer = new URLSearchParams(window.location.search).get("server");
@@ -1023,9 +1023,30 @@ export default function NetflixPreviewModal() {
   const backdropUrl = detailData?.backdrop_path || activeItem.backdrop_path;
   const validSeasons = (detailData?.seasons || []).filter((s) => s.season_number > 0);
   const currentSeasonObj = validSeasons.find((s) => s.season_number === selectedSeason) || validSeasons[0];
-  const episodeCount = currentSeasonObj?.episode_count || 10;
+  const episodeCount = currentSeasonObj?.episode_count || seasonEpisodesMap[selectedSeason]?.length || 10;
   const seasonEpisodes = seasonEpisodesMap[selectedSeason] || [];
-  const matchPercent = Math.min(99, Math.max(85, Math.round((rating || 7.5) * 10) + 12));
+
+  // Compute next episode target for TV series / anime fullscreen Next Episode button
+  const nextEpisodeTarget = (() => {
+    if (resolvedType !== "tv") return null;
+    if (selectedEpisode < episodeCount) {
+      return { season: selectedSeason, episode: selectedEpisode + 1 };
+    }
+    const nextSeasonObj = validSeasons.find((s) => s.season_number > selectedSeason);
+    if (nextSeasonObj) {
+      return { season: nextSeasonObj.season_number, episode: 1 };
+    }
+    return null;
+  })();
+
+  const handleNextEpisode = () => {
+    if (!nextEpisodeTarget) return;
+    if (nextEpisodeTarget.season !== selectedSeason) {
+      handleSeasonChange(nextEpisodeTarget.season);
+    }
+    handleStartPlay(nextEpisodeTarget.season, nextEpisodeTarget.episode);
+    handleUserActivity();
+  };
 
   // Build stream URL for active high-speed Asia-edge servers
   const idStr = String(activeItem.id);
@@ -1034,10 +1055,10 @@ export default function NetflixPreviewModal() {
       ? resolvedType === "tv"
         ? `https://cinesrc.st/embed/tv/${idStr}?s=${selectedSeason}&e=${selectedEpisode}`
         : `https://cinesrc.st/embed/movie/${idStr}`
-      : activeServer === "vidsrcsh"
+      : activeServer === "vidzee"
       ? resolvedType === "tv"
-        ? `https://vidsrc.sh/embed/tv/${idStr}/${selectedSeason}/${selectedEpisode}`
-        : `https://vidsrc.sh/embed/movie/${idStr}`
+        ? `https://player.vidzee.wtf/embed/tv/${idStr}/${selectedSeason}/${selectedEpisode}`
+        : `https://player.vidzee.wtf/embed/movie/${idStr}`
       : activeServer === "autoembed"
       ? resolvedType === "tv"
         ? `https://autoembed.me/tv/tmdb/${idStr}-${selectedSeason}-${selectedEpisode}`
@@ -1150,8 +1171,24 @@ export default function NetflixPreviewModal() {
               </div>
             </div>
 
-            {/* Right: Server Controls (Adaptive Desktop vs Mobile) & Actions */}
+            {/* Right: Next Episode, Server Controls (Adaptive Desktop vs Mobile) & Actions */}
             <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
+              {/* Next Episode Button (TV Series / Anime) */}
+              {nextEpisodeTarget && (
+                <button
+                  type="button"
+                  onClick={handleNextEpisode}
+                  className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-xl bg-white/10 hover:bg-red-600 text-white border border-white/20 hover:border-red-500 text-xs font-semibold transition-colors cursor-pointer active:scale-95"
+                  title={`Episode Berikutnya (S${nextEpisodeTarget.season} E${nextEpisodeTarget.episode})`}
+                  aria-label={`Next Episode S${nextEpisodeTarget.season} E${nextEpisodeTarget.episode}`}
+                >
+                  <span>Next Ep</span>
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                    <path d="M5 4l10 8-10 8V4zm12 0h2v16h-2V4z" />
+                  </svg>
+                </button>
+              )}
+
               {/* DESKTOP (>= sm): Clean segmented buttons */}
               <div className="hidden sm:flex items-center gap-1 bg-[#12141a]/95 p-1 rounded-xl border border-white/20 backdrop-blur-md">
                 {SERVERS.map((s) => (

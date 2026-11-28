@@ -186,7 +186,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <link rel="preconnect" href="https://cinesrc.st" crossOrigin="anonymous" />
         <link rel="preconnect" href="https://a.cineflix.st" crossOrigin="anonymous" />
         <link rel="preconnect" href="https://a2.cineflix.st" crossOrigin="anonymous" />
-        <link rel="preconnect" href="https://vidsrc.sh" crossOrigin="anonymous" />
+        <link rel="preconnect" href="https://player.vidzee.wtf" crossOrigin="anonymous" />
         <link rel="preconnect" href="https://autoembed.me" crossOrigin="anonymous" />
         <link rel="preconnect" href="https://vidfast.vc" crossOrigin="anonymous" />
         <link rel="preconnect" href="https://vidlink.pro" crossOrigin="anonymous" />
@@ -196,7 +196,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <link rel="dns-prefetch" href="https://cinesrc.st" />
         <link rel="dns-prefetch" href="https://a.cineflix.st" />
         <link rel="dns-prefetch" href="https://a2.cineflix.st" />
-        <link rel="dns-prefetch" href="https://vidsrc.sh" />
+        <link rel="dns-prefetch" href="https://player.vidzee.wtf" />
         <link rel="dns-prefetch" href="https://autoembed.me" />
         <link rel="dns-prefetch" href="https://vidfast.vc" />
         <link rel="dns-prefetch" href="https://vidlink.pro" />
