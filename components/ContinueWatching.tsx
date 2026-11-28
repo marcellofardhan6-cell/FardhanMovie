@@ -26,17 +26,9 @@ export default function ContinueWatching() {
   return (
     <section aria-label="Continue Watching" className="relative w-full">
       <div className="flex items-center justify-between mb-4">
-        <div>
-          <div className="flex items-center gap-2.5">
-            <span className="w-1.5 h-5 bg-red-600 rounded-full" aria-hidden="true" />
-            <h2
-              className="text-lg sm:text-xl font-bold text-white tracking-tight"
-              style={{ fontFamily: "var(--font-fraunces)" }}
-            >
-              Continue Watching
-            </h2>
-          </div>
-        </div>
+        <h2 className="text-lg sm:text-xl font-bold text-white tracking-tight">
+          Continue Watching
+        </h2>
       </div>
 
       {/* Horizontal Carousel */}
@@ -161,7 +153,7 @@ export default function ContinueWatching() {
                   e.preventDefault();
                   removeHistory(item.id, item.type);
                 }}
-                className="absolute top-2 right-2 w-7 h-7 rounded-full bg-black/70 hover:bg-red-600 text-zinc-300 hover:text-white flex items-center justify-center transition-colors cursor-pointer z-10 backdrop-blur-sm border border-white/10"
+                className="absolute top-2 right-2 w-8 h-8 rounded-full bg-black/75 hover:bg-red-600 text-zinc-300 hover:text-white flex items-center justify-center transition-colors cursor-pointer z-10 border border-white/15"
                 title="Remove from history"
                 aria-label={`Remove ${item.title} from history`}
               >

@@ -1178,7 +1178,7 @@ export default function NetflixPreviewModal() {
                 title="Pilih Server"
                 aria-label="Pilih Server"
               >
-                <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse shrink-0" />
+                <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 shrink-0" />
                 <span>{currentServerObj.name}</span>
                 <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
                   <path d="M6 9l6 6 6-6" />
@@ -1414,12 +1414,17 @@ export default function NetflixPreviewModal() {
             <div className="grid grid-cols-1 md:grid-cols-3 gap-5 sm:gap-7">
               {/* Left Column (Metadata & Synopsis) */}
               <div className="md:col-span-2 space-y-3.5">
-                {/* Netflix Metadata Row */}
+                {/* Real TMDB Metadata Row */}
                 <div className="flex flex-wrap items-center gap-2 text-xs sm:text-sm font-semibold">
-                  <span className="text-[#46d369] font-bold">{matchPercent}% Match</span>
+                  {rating && rating > 0 ? (
+                    <span className="flex items-center gap-1 font-bold text-amber-400">
+                      <span>★</span>
+                      <span>{rating.toFixed(1)}</span>
+                    </span>
+                  ) : null}
                   {year && <span className="text-zinc-300">{year}</span>}
-                  <span className="border border-white/40 px-1.5 py-0.2 rounded text-[10px] text-zinc-300 uppercase">
-                    16+
+                  <span className="border border-white/30 px-1.5 py-0.5 rounded text-[10px] text-zinc-300 uppercase">
+                    {resolvedType === "tv" ? "Series" : "Movie"}
                   </span>
                   {detailData?.runtime && (
                     <span className="text-zinc-300">{detailData.runtime}</span>
@@ -1457,11 +1462,6 @@ export default function NetflixPreviewModal() {
                     </span>
                   </div>
                 )}
-
-                <div>
-                  <span className="text-zinc-500 font-normal">This show is: </span>
-                  <span className="text-white font-medium">Suspenseful, Exciting, Highly Rated</span>
-                </div>
               </div>
             </div>
 
@@ -1707,8 +1707,7 @@ export default function NetflixPreviewModal() {
                           {displayTitle(rec)}
                         </span>
                         <div className="flex items-center gap-2 mt-1 text-[11px] text-zinc-400">
-                          <span className="text-[#46d369] font-bold">95% Match</span>
-                          <span>{displayYear(rec) || "Movie"}</span>
+                          <span>{displayYear(rec) || (rec.media_type === "tv" ? "Series" : "Movie")}</span>
                         </div>
                       </div>
                     </button>

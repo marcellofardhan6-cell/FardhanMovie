@@ -56,15 +56,9 @@ export default function LatestUploads({
       {/* Header with Title and Tabs */}
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6 pb-3 border-b border-white/[0.08]">
         <div>
-          <div className="flex items-center gap-2.5">
-            <span className="w-1.5 h-5 bg-red-600 rounded-full" aria-hidden="true" />
-            <h2
-              className="text-xl sm:text-2xl font-bold tracking-tight text-white"
-              style={{ fontFamily: "var(--font-fraunces)" }}
-            >
-              Latest Releases
-            </h2>
-          </div>
+          <h2 className="text-lg sm:text-xl font-bold tracking-tight text-white">
+            Latest Releases
+          </h2>
         </div>
 
         {/* Filter Tabs */}
@@ -74,9 +68,9 @@ export default function LatestUploads({
             role="tab"
             aria-selected={activeTab === "all"}
             onClick={() => setActiveTab("all")}
-            className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all duration-200 cursor-pointer ${
+            className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-colors duration-200 cursor-pointer ${
               activeTab === "all"
-                ? "bg-red-600 text-white shadow-[0_0_15px_rgba(229,9,20,0.4)]"
+                ? "bg-red-600 text-white"
                 : "bg-white/[0.05] text-zinc-400 hover:text-white hover:bg-white/[0.1] border border-white/[0.06]"
             }`}
           >
@@ -87,9 +81,9 @@ export default function LatestUploads({
             role="tab"
             aria-selected={activeTab === "movie"}
             onClick={() => setActiveTab("movie")}
-            className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all duration-200 cursor-pointer ${
+            className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-colors duration-200 cursor-pointer ${
               activeTab === "movie"
-                ? "bg-red-600 text-white shadow-[0_0_15px_rgba(229,9,20,0.4)]"
+                ? "bg-red-600 text-white"
                 : "bg-white/[0.05] text-zinc-400 hover:text-white hover:bg-white/[0.1] border border-white/[0.06]"
             }`}
           >
@@ -100,9 +94,9 @@ export default function LatestUploads({
             role="tab"
             aria-selected={activeTab === "tv"}
             onClick={() => setActiveTab("tv")}
-            className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all duration-200 cursor-pointer ${
+            className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-colors duration-200 cursor-pointer ${
               activeTab === "tv"
-                ? "bg-red-600 text-white shadow-[0_0_15px_rgba(229,9,20,0.4)]"
+                ? "bg-red-600 text-white"
                 : "bg-white/[0.05] text-zinc-400 hover:text-white hover:bg-white/[0.1] border border-white/[0.06]"
             }`}
           >
@@ -113,9 +107,9 @@ export default function LatestUploads({
             role="tab"
             aria-selected={activeTab === "id"}
             onClick={() => setActiveTab("id")}
-            className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all duration-200 cursor-pointer ${
+            className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-colors duration-200 cursor-pointer ${
               activeTab === "id"
-                ? "bg-red-600 text-white shadow-[0_0_15px_rgba(229,9,20,0.4)]"
+                ? "bg-red-600 text-white"
                 : "bg-white/[0.05] text-zinc-400 hover:text-white hover:bg-white/[0.1] border border-white/[0.06]"
             }`}
           >

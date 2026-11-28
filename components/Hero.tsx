@@ -169,13 +169,10 @@ export default function Hero({ items, item, isAnime }: Props) {
           className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col justify-end z-10 h-full pb-9 sm:pb-8 pt-16 sm:pt-20"
         >
           <div className="w-full max-w-2xl lg:max-w-3xl mx-auto md:mx-0 flex flex-col items-center md:items-start text-center md:text-left">
-            {/* Tag / Category Badge */}
+            {/* Minimal Spotlight Index (No redundant eyebrow pill) */}
             <div className="inline-flex items-center gap-2 mb-1.5 sm:mb-2">
-              <span className="px-2.5 py-0.5 rounded text-[10px] font-black uppercase tracking-wider shadow-sm transition-colors bg-red-600 text-white">
-                {isAnimePage ? "Anime Spotlight" : "Top Featured"}
-              </span>
-              <span className="text-xs text-zinc-400 font-semibold">
-                #{currentIndex + 1} Spotlight
+              <span className="text-[11px] font-bold uppercase tracking-[0.16em] text-red-500">
+                {isAnimePage ? `Anime #${currentIndex + 1}` : `Trending #${currentIndex + 1}`}
               </span>
             </div>
 
@@ -203,7 +200,7 @@ export default function Hero({ items, item, isAnime }: Props) {
               )}
             </div>
 
-            {/* Metadata Row matching 7reels / Netflix aesthetic */}
+            {/* Metadata Row */}
             <div className="flex flex-wrap items-center justify-center md:justify-start gap-2 sm:gap-2.5 mb-2 sm:mb-2.5 text-xs sm:text-sm font-semibold text-zinc-300">
               {rating && (
                 <span className="flex items-center gap-1 font-bold text-amber-400">
@@ -212,8 +209,8 @@ export default function Hero({ items, item, isAnime }: Props) {
                 </span>
               )}
               {year && <span>{year}</span>}
-              <span className="px-1.5 py-0.5 rounded text-[10px] sm:text-[11px] font-bold text-zinc-300 border border-white/20 bg-black/40">
-                17+
+              <span className="px-1.5 py-0.5 rounded text-[10px] sm:text-[11px] font-bold text-zinc-300 border border-white/20 bg-black/50 uppercase">
+                {isSeries ? "Series" : "Movie"}
               </span>
               {genres && (
                 <span className="text-zinc-400 text-xs sm:text-sm">
@@ -231,15 +228,15 @@ export default function Hero({ items, item, isAnime }: Props) {
 
             {/* Action Buttons: Watch Now & More Info */}
             <div className="flex flex-wrap items-center justify-center md:justify-start gap-2 sm:gap-2.5 mt-0.5">
-              {/* Watch Now */}
+              {/* Watch Now (Starts playback directly) */}
               <Link
                 href={href}
                 onClick={(e) => {
                   if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
                   e.preventDefault();
-                  openPreview(currentItem, false);
+                  openPreview(currentItem, true);
                 }}
-                className="inline-flex items-center justify-center gap-2 font-bold px-4 sm:px-5 py-2 sm:py-2.5 rounded-xl text-xs sm:text-sm transition-all shadow-xl active:scale-95 cursor-pointer bg-white hover:bg-zinc-200 text-black shadow-white/10"
+                className="inline-flex items-center justify-center gap-2 font-bold px-4 sm:px-5 py-2.5 rounded-xl text-xs sm:text-sm transition-all shadow-xl active:scale-95 cursor-pointer bg-white hover:bg-zinc-200 text-black shadow-white/10"
               >
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
                   <path d="M5 3l14 9-14 9V3z" />
