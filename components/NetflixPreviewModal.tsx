@@ -47,10 +47,10 @@ interface DetailApiResponse {
 
 const SERVERS = [
   { id: "cinesrc", name: "Server 1" },
-  { id: "vidlink", name: "Server 2" },
-  { id: "vidsrcsh", name: "Server 3" },
-  { id: "nontongo", name: "Server 4" },
-  { id: "vidsrcsu", name: "Server 5" },
+  { id: "vidsrcsh", name: "Server 2" },
+  { id: "autoembed", name: "Server 3" },
+  { id: "vidfast", name: "Server 4" },
+  { id: "vidlink", name: "Server 5" },
   { id: "abyss", name: "Server 6" },
 ] as const;
 
@@ -942,7 +942,7 @@ export default function NetflixPreviewModal() {
         setIsTheaterOpen(Boolean(autoPlay));
 
         // Restore server from URL or sessionStorage if previously selected
-        const validServers = ["cinesrc", "vidlink", "vidsrcsh", "nontongo", "vidsrcsu", "abyss"] as const;
+        const validServers = ["cinesrc", "vidsrcsh", "autoembed", "vidfast", "vidlink", "abyss"] as const;
         let chosenServer: typeof validServers[number] = "cinesrc";
         if (typeof window !== "undefined") {
           const urlServer = new URLSearchParams(window.location.search).get("server");
@@ -1027,29 +1027,29 @@ export default function NetflixPreviewModal() {
   const seasonEpisodes = seasonEpisodesMap[selectedSeason] || [];
   const matchPercent = Math.min(99, Math.max(85, Math.round((rating || 7.5) * 10) + 12));
 
-  // Build stream URL for active servers (CineSrc, VidLink, NontonGo, 2Embed, VidSrc SU)
+  // Build stream URL for active high-speed Asia-edge servers
   const idStr = String(activeItem.id);
   const streamUrl =
     activeServer === "cinesrc"
       ? resolvedType === "tv"
         ? `https://cinesrc.st/embed/tv/${idStr}?s=${selectedSeason}&e=${selectedEpisode}`
         : `https://cinesrc.st/embed/movie/${idStr}`
-      : activeServer === "vidlink"
-      ? resolvedType === "tv"
-        ? `https://vidlink.pro/tv/${idStr}/${selectedSeason}/${selectedEpisode}?primaryColor=e50914&secondaryColor=12141a&iconColor=e50914&autoplay=true`
-        : `https://vidlink.pro/movie/${idStr}?primaryColor=e50914&secondaryColor=12141a&iconColor=e50914&autoplay=true`
       : activeServer === "vidsrcsh"
       ? resolvedType === "tv"
         ? `https://vidsrc.sh/embed/tv/${idStr}/${selectedSeason}/${selectedEpisode}`
         : `https://vidsrc.sh/embed/movie/${idStr}`
-      : activeServer === "nontongo"
+      : activeServer === "autoembed"
       ? resolvedType === "tv"
-        ? `https://nontongo.win/embed/tv/${idStr}/${selectedSeason}/${selectedEpisode}`
-        : `https://nontongo.win/embed/movie/${idStr}`
-      : activeServer === "vidsrcsu"
+        ? `https://autoembed.me/tv/tmdb/${idStr}-${selectedSeason}-${selectedEpisode}`
+        : `https://autoembed.me/movie/tmdb/${idStr}`
+      : activeServer === "vidfast"
       ? resolvedType === "tv"
-        ? `https://vidsrc.su/embed/tv/${idStr}/${selectedSeason}/${selectedEpisode}`
-        : `https://vidsrc.su/embed/movie/${idStr}`
+        ? `https://vidfast.vc/tv/${idStr}/${selectedSeason}/${selectedEpisode}?autoPlay=true&theme=e50914`
+        : `https://vidfast.vc/movie/${idStr}?autoPlay=true&theme=e50914`
+      : activeServer === "vidlink"
+      ? resolvedType === "tv"
+        ? `https://vidlink.pro/tv/${idStr}/${selectedSeason}/${selectedEpisode}?primaryColor=e50914&secondaryColor=12141a&iconColor=e50914&autoplay=true`
+        : `https://vidlink.pro/movie/${idStr}?primaryColor=e50914&secondaryColor=12141a&iconColor=e50914&autoplay=true`
       : getAbyssServerUrl(idStr, resolvedType, selectedSeason, selectedEpisode);
 
   const currentServerObj = SERVERS.find((s) => s.id === activeServer) || SERVERS[0];
@@ -1093,7 +1093,7 @@ export default function NetflixPreviewModal() {
             onClick={handleUserActivity}
           />
 
-          {/* Minimal floating server chip when top bar is hidden - ensures user is never trapped */}
+          {/* Minimal floating server chip when top bar is hidden - solid background (no backdrop-blur/pulse) to avoid GPU video stutter */}
           {!controlsVisible && (
             <button
               type="button"
@@ -1104,11 +1104,11 @@ export default function NetflixPreviewModal() {
                   setIsMobileServerDrawerOpen(true);
                 }
               }}
-              className="absolute top-3 right-3 sm:top-4 sm:right-6 z-50 flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#12141a]/85 hover:bg-black text-white/90 hover:text-white border border-white/20 backdrop-blur-md shadow-2xl text-xs font-semibold transition-all opacity-50 hover:opacity-100 cursor-pointer active:scale-95 animate-in fade-in duration-200"
+              className="absolute top-3 right-3 sm:top-4 sm:right-6 z-50 flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#12141a]/90 hover:bg-black text-white/90 hover:text-white border border-white/20 shadow-lg text-xs font-semibold transition-opacity opacity-55 hover:opacity-100 cursor-pointer active:scale-95"
               title="Pilih Server"
               aria-label="Pilih Server"
             >
-              <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse shrink-0" />
+              <span className="w-2 h-2 rounded-full bg-emerald-400 shrink-0" />
               <span>{currentServerObj.name}</span>
               <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
                 <path d="M6 9l6 6 6-6" />
@@ -1223,8 +1223,8 @@ export default function NetflixPreviewModal() {
             </div>
           </div>
 
-          {/* Video Iframe Container */}
-          <div className="relative w-full h-full bg-black">
+          {/* Video Iframe Container - dedicated GPU compositor layer */}
+          <div className="relative w-full h-full bg-black isolate" style={{ transform: "translateZ(0)" }}>
             <iframe
               ref={theaterIframeRef}
               key={`${activeServer}-${idStr}-${selectedSeason}-${selectedEpisode}`}

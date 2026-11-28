@@ -34,22 +34,22 @@ function buildServerUrl(server: Server, props: Props, isAnimeTheme?: boolean, st
       return type === "movie"
         ? `https://cinesrc.st/embed/movie/${id}`
         : `https://cinesrc.st/embed/tv/${id}?s=${season}&e=${episode}`;
-    case "vidlink":
-      return type === "movie"
-        ? `https://vidlink.pro/movie/${id}?primaryColor=e50914&secondaryColor=12141a&iconColor=e50914&autoplay=true`
-        : `https://vidlink.pro/tv/${id}/${season}/${episode}?primaryColor=e50914&secondaryColor=12141a&iconColor=e50914&autoplay=true`;
     case "vidsrcsh":
       return type === "movie"
         ? `https://vidsrc.sh/embed/movie/${id}`
         : `https://vidsrc.sh/embed/tv/${id}/${season}/${episode}`;
-    case "nontongo":
+    case "autoembed":
       return type === "movie"
-        ? `https://nontongo.win/embed/movie/${id}`
-        : `https://nontongo.win/embed/tv/${id}/${season}/${episode}`;
-    case "vidsrcsu":
+        ? `https://autoembed.me/movie/tmdb/${id}`
+        : `https://autoembed.me/tv/tmdb/${id}-${season}-${episode}`;
+    case "vidfast":
       return type === "movie"
-        ? `https://vidsrc.su/embed/movie/${id}`
-        : `https://vidsrc.su/embed/tv/${id}/${season}/${episode}`;
+        ? `https://vidfast.vc/movie/${id}?autoPlay=true&theme=e50914`
+        : `https://vidfast.vc/tv/${id}/${season}/${episode}?autoPlay=true&theme=e50914`;
+    case "vidlink":
+      return type === "movie"
+        ? `https://vidlink.pro/movie/${id}?primaryColor=e50914&secondaryColor=12141a&iconColor=e50914&autoplay=true`
+        : `https://vidlink.pro/tv/${id}/${season}/${episode}?primaryColor=e50914&secondaryColor=12141a&iconColor=e50914&autoplay=true`;
     case "abyss":
       return getAbyssServerUrl(id, type, season, episode);
     default:
@@ -61,10 +61,10 @@ function buildServerUrl(server: Server, props: Props, isAnimeTheme?: boolean, st
 
 const SERVERS: Server[] = [
   { id: 1, name: "Server 1", key: "cinesrc" },
-  { id: 2, name: "Server 2", key: "vidlink" },
-  { id: 3, name: "Server 3", key: "vidsrcsh" },
-  { id: 4, name: "Server 4", key: "nontongo" },
-  { id: 5, name: "Server 5", key: "vidsrcsu" },
+  { id: 2, name: "Server 2", key: "vidsrcsh" },
+  { id: 3, name: "Server 3", key: "autoembed" },
+  { id: 4, name: "Server 4", key: "vidfast" },
+  { id: 5, name: "Server 5", key: "vidlink" },
   { id: 6, name: "Server 6", key: "abyss" },
 ];
 

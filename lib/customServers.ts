@@ -23,8 +23,8 @@ export function getAbyssServerUrl(
     return DEDICATED_ABYSS_SOURCES[idStr];
   }
 
-  // Fallback high-speed server for other titles
+  // Fallback high-speed Singapore-edge server for titles without a direct Abyss hash
   return type === "tv"
-    ? `https://v2.vidsrc.me/embed/tv/${idStr}/${season}/${episode}`
-    : `https://v2.vidsrc.me/embed/movie/${idStr}`;
+    ? `https://vidsrc.su/embed/tv/${idStr}/${season}/${episode}`
+    : `https://vidsrc.su/embed/movie/${idStr}`;
 }

@@ -18,7 +18,7 @@ interface Props {
 
 export default function Hero({ items, item, isAnime }: Props) {
   const pathname = usePathname();
-  const { openPreview } = usePreviewModal();
+  const { openPreview, isOpen: isPreviewOpen } = usePreviewModal();
   const isAnimePage = isAnime || pathname === "/anime" || pathname?.startsWith("/anime");
 
   // Normalize items to an array of up to 5 featured titles with backdrops
@@ -88,16 +88,16 @@ export default function Hero({ items, item, isAnime }: Props) {
     });
   }, [heroList]);
 
-  // Silky-smooth auto-advance slides every 5.5 seconds
+  // Silky-smooth auto-advance slides every 5.5 seconds (paused while preview/player modal is open)
   useEffect(() => {
-    if (heroList.length <= 1 || trailerOpen || detailOpen) return;
+    if (heroList.length <= 1 || trailerOpen || detailOpen || isPreviewOpen) return;
 
     const timer = setInterval(() => {
       setCurrentIndex((prev) => (prev + 1) % heroList.length);
     }, 5500);
 
     return () => clearInterval(timer);
-  }, [heroList.length, trailerOpen, detailOpen, currentIndex]);
+  }, [heroList.length, trailerOpen, detailOpen, isPreviewOpen, currentIndex]);
 
   if (!currentItem) return null;
 
