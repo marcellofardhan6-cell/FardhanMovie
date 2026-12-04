@@ -1,11 +1,13 @@
-import { searchMulti } from "@/lib/tmdb";
+import { searchTMDB } from "@/lib/tmdb";
 import InfiniteMovieGrid from "@/components/InfiniteMovieGrid";
+import SearchFilterBar from "@/components/SearchFilterBar";
+import { Suspense } from "react";
 import type { Metadata } from "next";
 
 export const revalidate = 300;
 
 interface Props {
-  searchParams: Promise<{ q?: string }>;
+  searchParams: Promise<{ q?: string; media?: string; year?: string }>;
 }
 
 export async function generateMetadata({ searchParams }: Props): Promise<Metadata> {
@@ -16,6 +18,10 @@ export async function generateMetadata({ searchParams }: Props): Promise<Metadat
 export default async function SearchPage({ searchParams }: Props) {
   const params = await searchParams;
   const query = params.q?.trim() ?? "";
+  const mediaParam = params.media === "movie" || params.media === "tv" ? params.media : "all";
+  const rawYearParam = params.year?.trim() || undefined;
+  const ignoreParsedYear = rawYearParam === "all";
+  const yearParam = ignoreParsedYear ? undefined : rawYearParam;
 
   if (!query) {
     return (
@@ -34,35 +40,56 @@ export default async function SearchPage({ searchParams }: Props) {
             Find Your Favorite Titles
           </p>
           <p className="text-xs text-zinc-400 max-w-sm">
-            Type a movie, TV show, or anime title in the search box above.
+            Type a title like &ldquo;secret 2026&rdquo; or use TMDB syntax like &ldquo;secret y:2026&rdquo;.
           </p>
         </div>
       </div>
     );
   }
 
-  const data = await searchMulti(query, 1).catch(() => ({ results: [], total_pages: 0, total_results: 0, page: 1 }));
-  const items = data.results.filter((item) => item.poster_path && (item.media_type === "movie" || item.media_type === "tv"));
+  const data = await searchTMDB(query, {
+    type: mediaParam,
+    page: 1,
+    year: yearParam,
+    ignoreParsedYear,
+  }).catch(() => ({
+    results: [],
+    total_pages: 0,
+    total_results: 0,
+    page: 1,
+    parsed: { raw: query, cleanQuery: query, titleWithYear: query, year: undefined },
+  }));
+  const items = data.results || [];
+  const effectiveYear = ignoreParsedYear ? undefined : (yearParam || data.parsed.year);
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-28 pb-20">
-      <div className="mb-8">
+      <div className="mb-6">
         <h1 className="text-2xl sm:text-4xl font-extrabold text-white tracking-tight">
           Search results for &ldquo;{query}&rdquo;
         </h1>
-        {data.total_results > 0 && (
-          <p className="text-xs text-zinc-400 mt-1">
-            Found {data.total_results.toLocaleString("en-US")} matching titles.
-          </p>
-        )}
+        <p className="text-xs text-zinc-400 mt-1.5">
+          {data.total_results > 0
+            ? `Found ${data.total_results.toLocaleString("en-US")} matching titles${effectiveYear ? ` (filtered by ${effectiveYear})` : ""}.`
+            : "Try searching with a shorter title or clearing the year filter."}
+        </p>
       </div>
+
+      <Suspense>
+        <SearchFilterBar query={query} activeMedia={mediaParam} activeYear={effectiveYear} />
+      </Suspense>
 
       <InfiniteMovieGrid
         initialItems={items}
         totalPages={data.total_pages || 1}
-        catalogParams={{ type: "search", q: query }}
+        catalogParams={{
+          type: "search",
+          q: query,
+          media: mediaParam,
+          year: ignoreParsedYear ? "all" : effectiveYear,
+        }}
         emptyTitle={`No results found for "${query}"`}
-        emptySubtitle="Please check your spelling or try different keywords."
+        emptySubtitle="Please check your spelling, remove extra platform keywords, or adjust the year filter."
       />
     </div>
   );

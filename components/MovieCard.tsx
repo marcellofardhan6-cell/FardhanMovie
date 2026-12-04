@@ -22,6 +22,7 @@ export default function MovieCard({ item, priority = false }: Props) {
   const href = `/${type === "movie" ? "film" : "series"}/${item.id}`;
   const posterUrl = img(item.poster_path, "w780");
   const [imgSrc, setImgSrc] = useState(posterUrl);
+  const hasPoster = Boolean(item.poster_path) && imgSrc !== "/poster-placeholder.svg";
   const rating = item.vote_average ? item.vote_average.toFixed(1) : null;
 
   const handleCardClick = (e: React.MouseEvent) => {
@@ -53,8 +54,12 @@ export default function MovieCard({ item, priority = false }: Props) {
           onError={() => setImgSrc("/poster-placeholder.svg")}
         />
 
-        {/* Ambient Dark Gradient Base (Reveals on Hover for Text Contrast) */}
-        <div className="absolute inset-0 bg-gradient-to-t from-black/95 via-black/40 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none z-10" />
+        {/* Ambient Dark Gradient Base (Always visible on posterless fallback so title stays legible) */}
+        <div
+          className={`absolute inset-0 bg-gradient-to-t from-black/95 via-black/40 to-transparent transition-opacity duration-300 pointer-events-none z-10 ${
+            hasPoster ? "opacity-0 group-hover:opacity-100" : "opacity-100"
+          }`}
+        />
 
         {/* Floating Top Rating Badge */}
         {rating && (
@@ -110,8 +115,14 @@ export default function MovieCard({ item, priority = false }: Props) {
           </div>
         </div>
 
-        {/* Bottom Title & Details on Poster (Reveals on Hover) */}
-        <div className="absolute bottom-0 inset-x-0 p-2 sm:p-2.5 z-20 pointer-events-none transform translate-y-2 opacity-0 group-hover:translate-y-0 group-hover:opacity-100 transition-all duration-300 ease-out">
+        {/* Bottom Title & Details on Poster */}
+        <div
+          className={`absolute bottom-0 inset-x-0 p-2 sm:p-2.5 z-20 pointer-events-none transition-all duration-300 ease-out ${
+            hasPoster
+              ? "transform translate-y-2 opacity-0 group-hover:translate-y-0 group-hover:opacity-100"
+              : "opacity-100"
+          }`}
+        >
           <h3 className="text-xs font-bold text-white line-clamp-1 group-hover:text-red-400 transition-colors drop-shadow-md">
             {title}
           </h3>

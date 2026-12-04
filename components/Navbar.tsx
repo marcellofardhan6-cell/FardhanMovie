@@ -118,8 +118,11 @@ export default function Navbar() {
       e.preventDefault();
       const q = searchQuery.trim();
       if (q) {
+        setSearchDropdownOpen(false);
+        setMobileSearchOpen(false);
         router.push(`/search?q=${encodeURIComponent(q)}`);
         searchRef.current?.blur();
+        mobileSearchRef.current?.blur();
       }
     },
     [searchQuery, router]

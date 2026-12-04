@@ -4,7 +4,7 @@ import {
   discoverTV,
   getAnime,
   getNowPlaying,
-  searchMulti,
+  searchTMDB,
   Movie,
 } from "@/lib/tmdb";
 
@@ -17,16 +17,26 @@ export async function GET(request: NextRequest) {
   const country = searchParams.get("country") || undefined;
   const sort = searchParams.get("sort") || undefined;
   const q = searchParams.get("q") || undefined;
+  const media = (searchParams.get("media") as "all" | "movie" | "tv" | null) || "all";
 
   try {
     let items: Movie[] = [];
     let totalPages = 1;
 
     if (type === "search" && q) {
-      const data = await searchMulti(q, page).catch(() => ({ results: [], total_pages: 0, total_results: 0, page: 1 }));
-      items = (data.results || []).filter(
-        (item) => item.poster_path && (item.media_type === "movie" || item.media_type === "tv")
-      );
+      const ignoreParsedYear = year === "all";
+      const data = await searchTMDB(q, {
+        type: media,
+        page,
+        year: ignoreParsedYear ? undefined : year,
+        ignoreParsedYear,
+      }).catch(() => ({
+        results: [] as Movie[],
+        total_pages: 0,
+        total_results: 0,
+        page: 1,
+      }));
+      items = data.results || [];
       totalPages = data.total_pages || 1;
     } else if (type === "anime") {
       const data = await getAnime(page, genre, sort).catch(() => ({ results: [], total_pages: 0, total_results: 0, page: 1 }));

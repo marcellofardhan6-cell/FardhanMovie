@@ -115,6 +115,7 @@ export interface Movie {
   imdb_id?: string;
   origin_country?: string[];
   original_language?: string;
+  popularity?: number;
 }
 
 export interface Genre {
@@ -321,12 +322,264 @@ export async function getSeasonEpisodes(tvId: string, season: number) {
   return data.episodes;
 }
 
+export interface ParsedSearchQuery {
+  raw: string;
+  cleanQuery: string;
+  titleWithYear: string;
+  year?: string;
+}
+
+const SEARCH_NOISE_WORDS = new Set([
+  "netflix",
+  "metflix",
+  "netflik",
+  "neflix",
+  "disney",
+  "disney+",
+  "prime",
+  "amazon",
+  "hbo",
+  "max",
+  "apple",
+  "appletv",
+  "viu",
+  "vidio",
+  "wetv",
+  "iqiyi",
+  "sub",
+  "indo",
+  "subtitle",
+  "indonesia",
+  "lk21",
+  "ngefilm",
+  "ngefilm21",
+  "indoxxi",
+  "film",
+  "movie",
+  "movies",
+  "series",
+  "serial",
+  "drakor",
+  "anime",
+  "nonton",
+  "streaming",
+  "full",
+  "hd",
+  "4k",
+]);
+
+/** Parse TMDB-style queries (e.g. `secret y:2026` or `secret 2026 netflix`). */
+export function parseSearchQuery(rawQuery: string): ParsedSearchQuery {
+  const raw = rawQuery.trim();
+  if (!raw) return { raw: "", cleanQuery: "", titleWithYear: "" };
+
+  const tokens = raw.split(/\s+/);
+  let extractedYear: string | undefined;
+
+  // 1. Check explicit TMDB syntax `y:YYYY`
+  const afterExplicitYear: string[] = [];
+  for (const tok of tokens) {
+    const yMatch = tok.match(/^y:(19\d{2}|20\d{2})$/i);
+    if (yMatch && !extractedYear) {
+      extractedYear = yMatch[1];
+    } else {
+      afterExplicitYear.push(tok);
+    }
+  }
+
+  // 2. Strip platform/filler noise words if at least one meaningful word remains
+  const withoutNoise = afterExplicitYear.filter((t) => !SEARCH_NOISE_WORDS.has(t.toLowerCase()));
+  const baseTokens = withoutNoise.length > 0 ? withoutNoise : afterExplicitYear;
+  const titleWithYear = baseTokens.join(" ").trim() || raw;
+
+  // 3. Extract standalone 4-digit year (1950-2035) when other title words also exist
+  if (!extractedYear && baseTokens.length > 1) {
+    const yearIdx = baseTokens.findIndex((t) => /^(19[5-9]\d|20[0-3]\d)$/.test(t));
+    if (yearIdx !== -1) {
+      extractedYear = baseTokens[yearIdx];
+      const withoutYear = baseTokens.filter((_, idx) => idx !== yearIdx);
+      const cleanQuery = withoutYear.join(" ").trim();
+      if (cleanQuery) {
+        return { raw, cleanQuery, titleWithYear, year: extractedYear };
+      }
+    }
+  }
+
+  return { raw, cleanQuery: titleWithYear, titleWithYear, year: extractedYear };
+}
+
 export async function searchMulti(query: string, page = 1) {
   return tmdbFetch<TMDBResponse<Movie>>("/search/multi", {
     query,
     page: String(page),
     include_adult: "false",
   });
+}
+
+export async function searchMovies(query: string, page = 1, year?: string) {
+  const params: Record<string, string> = {
+    query,
+    page: String(page),
+    include_adult: "false",
+  };
+  if (year) params.primary_release_year = year;
+  return tmdbFetch<TMDBResponse<Movie>>("/search/movie", params);
+}
+
+export async function searchTV(query: string, page = 1, year?: string) {
+  const params: Record<string, string> = {
+    query,
+    page: String(page),
+    include_adult: "false",
+  };
+  if (year) params.first_air_date_year = year;
+  return tmdbFetch<TMDBResponse<Movie>>("/search/tv", params);
+}
+
+function scoreSearchMatch(item: Movie, parsed: ParsedSearchQuery, targetYear?: string): number {
+  const title = (item.title || item.name || "").toLowerCase();
+  const orig = (item.original_title || item.original_name || "").toLowerCase();
+  const qLower = parsed.cleanQuery.toLowerCase();
+  const fullLower = parsed.titleWithYear.toLowerCase();
+  const itemYear = (item.release_date || item.first_air_date || "").slice(0, 4);
+
+  let score = Math.min(item.popularity || 0, 120);
+
+  // Boost exact/prefix matches to surface exact titles above long compilations
+  if (title === fullLower || orig === fullLower) score += 600;
+  else if (title === qLower || orig === qLower) score += 500;
+  else if (title.startsWith(qLower) || orig.startsWith(qLower)) score += 220;
+  else if (title.includes(qLower) || orig.includes(qLower)) score += 100;
+
+  // Boost year match when user searched with a year or selected a year filter
+  if (targetYear) {
+    if (itemYear === targetYear) score += 350;
+    else if (itemYear) score -= 80;
+  } else if (itemYear >= "2024") {
+    score += 18;
+  }
+
+  if (item.poster_path) score += 25;
+  if ((item.vote_count || 0) > 0) score += 10;
+
+  return score;
+}
+
+/**
+ * TMDB-parity unified search across Movies & TV Series.
+ * Handles queries with years/platforms (e.g. "secret 2026 netflix"), `y:YYYY`,
+ * separate movie/tv endpoints so TV doesn't bury movies, and preserves posterless titles.
+ */
+export async function searchTMDB(
+  rawQuery: string,
+  options?: {
+    type?: "all" | "movie" | "tv";
+    page?: number;
+    year?: string;
+    ignoreParsedYear?: boolean;
+  }
+): Promise<TMDBResponse<Movie> & { parsed: ParsedSearchQuery }> {
+  const page = options?.page ?? 1;
+  const type = options?.type ?? "all";
+  const parsed = parseSearchQuery(rawQuery);
+  const effectiveYear = options?.ignoreParsedYear ? undefined : (options?.year || parsed.year);
+
+  if (!parsed.cleanQuery) {
+    return { results: [], total_pages: 0, total_results: 0, page, parsed };
+  }
+
+  const emptyRes: TMDBResponse<Movie> = { results: [], total_pages: 0, total_results: 0, page };
+
+  if (type === "movie") {
+    const [movieClean, movieRaw] = await Promise.all([
+      searchMovies(parsed.cleanQuery, page, effectiveYear).catch(() => emptyRes),
+      parsed.titleWithYear !== parsed.cleanQuery && !options?.year
+        ? searchMovies(parsed.titleWithYear, page).catch(() => emptyRes)
+        : Promise.resolve(emptyRes),
+    ]);
+
+    const seen = new Set<string>();
+    const merged: Movie[] = [];
+    for (const item of [...(movieRaw.results || []), ...(movieClean.results || [])]) {
+      const key = `movie-${item.id}`;
+      if (seen.has(key)) continue;
+      seen.add(key);
+      merged.push({ ...item, media_type: "movie" });
+    }
+    merged.sort((a, b) => scoreSearchMatch(b, parsed, effectiveYear) - scoreSearchMatch(a, parsed, effectiveYear));
+
+    return {
+      results: merged,
+      total_pages: Math.max(movieClean.total_pages || 1, movieRaw.total_pages || 0),
+      total_results: Math.max(movieClean.total_results || 0, merged.length),
+      page,
+      parsed,
+    };
+  }
+
+  if (type === "tv") {
+    const [tvClean, tvRaw] = await Promise.all([
+      searchTV(parsed.cleanQuery, page, effectiveYear).catch(() => emptyRes),
+      parsed.titleWithYear !== parsed.cleanQuery && !options?.year
+        ? searchTV(parsed.titleWithYear, page).catch(() => emptyRes)
+        : Promise.resolve(emptyRes),
+    ]);
+
+    const seen = new Set<string>();
+    const merged: Movie[] = [];
+    for (const item of [...(tvRaw.results || []), ...(tvClean.results || [])]) {
+      const key = `tv-${item.id}`;
+      if (seen.has(key)) continue;
+      seen.add(key);
+      merged.push({ ...item, media_type: "tv" });
+    }
+    merged.sort((a, b) => scoreSearchMatch(b, parsed, effectiveYear) - scoreSearchMatch(a, parsed, effectiveYear));
+
+    return {
+      results: merged,
+      total_pages: Math.max(tvClean.total_pages || 1, tvRaw.total_pages || 0),
+      total_results: Math.max(tvClean.total_results || 0, merged.length),
+      page,
+      parsed,
+    };
+  }
+
+  // type === "all": query Movies, TV, and Multi in parallel so neither media type buries the other
+  const [movieRes, tvRes, multiRes] = await Promise.all([
+    searchMovies(parsed.cleanQuery, page, effectiveYear).catch(() => emptyRes),
+    searchTV(parsed.cleanQuery, page, effectiveYear).catch(() => emptyRes),
+    !options?.year
+      ? searchMulti(parsed.titleWithYear, page).catch(() => emptyRes)
+      : Promise.resolve(emptyRes),
+  ]);
+
+  const seen = new Set<string>();
+  const combined: Movie[] = [];
+
+  const pushUnique = (items: Movie[], forcedType?: "movie" | "tv") => {
+    for (const item of items) {
+      const mType = forcedType || (item.media_type === "tv" ? "tv" : item.media_type === "movie" ? "movie" : null);
+      if (!mType) continue;
+      const key = `${mType}-${item.id}`;
+      if (seen.has(key)) continue;
+      seen.add(key);
+      combined.push({ ...item, media_type: mType });
+    }
+  };
+
+  pushUnique(multiRes.results || []);
+  pushUnique(movieRes.results || [], "movie");
+  pushUnique(tvRes.results || [], "tv");
+
+  combined.sort((a, b) => scoreSearchMatch(b, parsed, effectiveYear) - scoreSearchMatch(a, parsed, effectiveYear));
+
+  return {
+    results: combined,
+    total_pages: Math.max(movieRes.total_pages || 0, tvRes.total_pages || 0, multiRes.total_pages || 1),
+    total_results: (movieRes.total_results || 0) + (tvRes.total_results || 0) || combined.length,
+    page,
+    parsed,
+  };
 }
 
 export async function getMovieGenres() {
