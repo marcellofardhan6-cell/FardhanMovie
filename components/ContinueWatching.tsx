@@ -24,7 +24,7 @@ export default function ContinueWatching() {
   if (!isLoaded || history.length === 0) return null;
 
   return (
-    <section aria-label="Continue Watching" className="relative w-full">
+    <section aria-label="Continue Watching" className="relative w-full perf-section">
       <div className="flex items-center justify-between mb-4">
         <h2 className="text-lg sm:text-xl font-bold text-white tracking-tight">
           Continue Watching

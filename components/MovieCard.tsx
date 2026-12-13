@@ -20,7 +20,7 @@ export default function MovieCard({ item, priority = false }: Props) {
   const year = displayYear(item);
   const type = item.media_type === "tv" || isTV(item) ? "series" : "movie";
   const href = `/${type === "movie" ? "film" : "series"}/${item.id}`;
-  const posterUrl = img(item.poster_path, "w780");
+  const posterUrl = img(item.poster_path, "w342");
   const [imgSrc, setImgSrc] = useState(posterUrl);
   const hasPoster = Boolean(item.poster_path) && imgSrc !== "/poster-placeholder.svg";
   const rating = item.vote_average ? item.vote_average.toFixed(1) : null;
@@ -35,10 +35,11 @@ export default function MovieCard({ item, priority = false }: Props) {
     <Link
       href={href}
       onClick={handleCardClick}
-      className="group block relative rounded-xl overflow-hidden transition-all duration-300 ease-out hover:-translate-y-1.5 active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-red-500 cursor-pointer select-none isolate"
+      className="group block relative rounded-xl overflow-hidden transition-transform duration-200 ease-out hover:-translate-y-1 active:scale-[0.98] focus-visible:ring-2 focus-visible:ring-red-500 cursor-pointer select-none isolate"
       style={{
         background: "var(--surface)",
         border: "1px solid rgba(255, 255, 255, 0.08)",
+        contain: "layout style paint",
       }}
       aria-label={`${title}${year ? " (" + year + ")" : ""}${rating ? ", rating " + rating : ""}`}
     >
@@ -49,22 +50,23 @@ export default function MovieCard({ item, priority = false }: Props) {
           alt={`Poster ${title}`}
           fill
           sizes="(max-width: 640px) 50vw, (max-width: 1024px) 25vw, 220px"
-          className="object-cover transition-transform duration-500 ease-out group-hover:scale-108"
+          className="object-cover transition-transform duration-300 ease-out group-hover:scale-105"
           priority={priority}
+          decoding="async"
           onError={() => setImgSrc("/poster-placeholder.svg")}
         />
 
         {/* Ambient Dark Gradient Base (Always visible on posterless fallback so title stays legible) */}
         <div
-          className={`absolute inset-0 bg-gradient-to-t from-black/95 via-black/40 to-transparent transition-opacity duration-300 pointer-events-none z-10 ${
+          className={`absolute inset-0 bg-gradient-to-t from-black/95 via-black/40 to-transparent transition-opacity duration-200 pointer-events-none z-10 ${
             hasPoster ? "opacity-0 group-hover:opacity-100" : "opacity-100"
           }`}
         />
 
-        {/* Floating Top Rating Badge */}
+        {/* Floating Top Rating Badge (Solid bg instead of GPU backdrop-blur for 60fps scroll) */}
         {rating && (
           <div
-            className="absolute top-2 left-2 z-10 flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-bold tracking-tight backdrop-blur-md bg-black/75 text-zinc-100 border border-white/10"
+            className="absolute top-2 left-2 z-10 flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-bold tracking-tight bg-black/80 text-zinc-100 border border-white/10"
           >
             <span className="text-red-500 text-[11px]">★</span>
             <span>{rating}</span>
@@ -79,10 +81,10 @@ export default function MovieCard({ item, priority = false }: Props) {
             e.stopPropagation();
             toggleFavorite(item);
           }}
-          className={`absolute top-2 right-2 z-20 w-6 h-6 sm:w-7 sm:h-7 rounded-full flex items-center justify-center backdrop-blur-md border transition-all duration-200 cursor-pointer shadow-md active:scale-90 hover:scale-110 ${
+          className={`absolute top-2 right-2 z-20 w-6 h-6 sm:w-7 sm:h-7 rounded-full flex items-center justify-center border transition-colors duration-150 cursor-pointer shadow-md active:scale-90 hover:scale-105 ${
             fav
-              ? "bg-red-600 text-white border-red-500 shadow-red-900/40"
-              : "bg-black/60 text-zinc-300 border-white/15 hover:text-white hover:bg-black/85"
+              ? "bg-red-600 text-white border-red-500"
+              : "bg-black/75 text-zinc-300 border-white/15 hover:text-white hover:bg-black/90"
           }`}
           aria-label={fav ? "Remove from favorites" : "Add to favorites"}
           title={fav ? "Remove from favorites" : "Add to favorites"}
@@ -104,7 +106,7 @@ export default function MovieCard({ item, priority = false }: Props) {
         </button>
 
         {/* Center Play Button Reveal on Hover */}
-        <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-all duration-300 bg-black/40 backdrop-blur-[1px] z-20 pointer-events-none">
+        <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-200 bg-black/40 z-20 pointer-events-none">
           <div
             className="w-11 h-11 rounded-full flex items-center justify-center bg-red-600 text-white shadow-[0_0_25px_rgba(229,9,20,0.8)] transform scale-90 group-hover:scale-100 hover:scale-110 hover:bg-red-500 transition-all duration-200"
             aria-hidden="true"

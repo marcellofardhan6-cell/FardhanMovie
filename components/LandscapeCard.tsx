@@ -21,8 +21,8 @@ export default function LandscapeCard({ item, priority = false }: Props) {
   const type = item.media_type === "tv" || isTV(item) ? "series" : "movie";
   const href = `/${type === "movie" ? "film" : "series"}/${item.id}`;
   const imageUrl = item.backdrop_path
-    ? backdrop(item.backdrop_path, "w1280")
-    : img(item.poster_path, "w780");
+    ? backdrop(item.backdrop_path, "w780")
+    : img(item.poster_path, "w342");
   const [imgSrc, setImgSrc] = useState(imageUrl);
   const rating = item.vote_average ? item.vote_average.toFixed(1) : null;
 
@@ -36,7 +36,8 @@ export default function LandscapeCard({ item, priority = false }: Props) {
     <Link
       href={href}
       onClick={handleCardClick}
-      className="group block relative rounded-xl overflow-hidden bg-[#0c0e15] border border-white/[0.08] hover:border-red-500/40 transition-all duration-300 ease-out hover:-translate-y-1.5 active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-red-500 shadow-lg select-none cursor-pointer isolate"
+      className="group block relative rounded-xl overflow-hidden bg-[#0c0e15] border border-white/[0.08] hover:border-red-500/40 transition-transform duration-200 ease-out hover:-translate-y-1 active:scale-[0.98] focus-visible:ring-2 focus-visible:ring-red-500 shadow-lg select-none cursor-pointer isolate"
+      style={{ contain: "layout style paint" }}
       aria-label={`${title}${year ? " (" + year + ")" : ""}`}
     >
       {/* 16:9 Backdrop Container */}
@@ -46,8 +47,9 @@ export default function LandscapeCard({ item, priority = false }: Props) {
           alt={`Backdrop ${title}`}
           fill
           sizes="(max-width: 640px) 70vw, (max-width: 1024px) 35vw, 320px"
-          className="object-cover object-[center_top] transition-transform duration-500 ease-out group-hover:scale-106"
+          className="object-cover object-[center_top] transition-transform duration-300 ease-out group-hover:scale-105"
           priority={priority}
+          decoding="async"
           onError={() => setImgSrc("/backdrop-placeholder.svg")}
         />
 
@@ -68,7 +70,7 @@ export default function LandscapeCard({ item, priority = false }: Props) {
 
         {/* Rating Badge Top-Left */}
         {rating && (
-          <div className="absolute top-2.5 left-2.5 z-10 flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-bold tracking-tight backdrop-blur-md bg-black/75 text-zinc-100 border border-white/10">
+          <div className="absolute top-2.5 left-2.5 z-10 flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-bold tracking-tight bg-black/80 text-zinc-100 border border-white/10">
             <span className="text-red-500 text-xs">★</span>
             <span>{rating}</span>
           </div>
@@ -82,10 +84,10 @@ export default function LandscapeCard({ item, priority = false }: Props) {
             e.stopPropagation();
             toggleFavorite(item);
           }}
-          className={`absolute top-2.5 right-2.5 z-20 w-6 h-6 sm:w-7 sm:h-7 rounded-full flex items-center justify-center backdrop-blur-md border transition-all duration-200 cursor-pointer shadow-md active:scale-90 hover:scale-110 ${
+          className={`absolute top-2.5 right-2.5 z-20 w-6 h-6 sm:w-7 sm:h-7 rounded-full flex items-center justify-center border transition-colors duration-150 cursor-pointer shadow-md active:scale-90 hover:scale-105 ${
             fav
-              ? "bg-red-600 text-white border-red-500 shadow-red-900/40"
-              : "bg-black/60 text-zinc-300 border-white/15 hover:text-white hover:bg-black/85"
+              ? "bg-red-600 text-white border-red-500"
+              : "bg-black/75 text-zinc-300 border-white/15 hover:text-white hover:bg-black/90"
           }`}
           aria-label={fav ? "Remove from favorites" : "Add to favorites"}
           title={fav ? "Remove from favorites" : "Add to favorites"}
@@ -108,10 +110,10 @@ export default function LandscapeCard({ item, priority = false }: Props) {
 
         {/* Type & HD Badge Bottom-Right */}
         <div className="absolute bottom-2 right-2 flex items-center gap-1.5">
-          <span className="px-1.5 py-0.5 rounded bg-black/70 backdrop-blur-sm text-[9px] font-semibold uppercase text-zinc-300 border border-white/15">
+          <span className="px-1.5 py-0.5 rounded bg-black/80 text-[9px] font-semibold uppercase text-zinc-300 border border-white/15">
             {type === "series" ? "Series" : "Movie"}
           </span>
-          <span className="px-1.5 py-0.5 rounded bg-black/70 backdrop-blur-sm text-[9px] font-mono text-zinc-400 border border-white/15">
+          <span className="px-1.5 py-0.5 rounded bg-black/80 text-[9px] font-mono text-zinc-400 border border-white/15">
             HD
           </span>
         </div>

@@ -149,17 +149,13 @@ export default function Navbar() {
 
   return (
     <header
-      className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
+      className={`fixed top-0 left-0 right-0 z-50 transition-colors duration-200 ${
         menuOpen || mobileSearchOpen
-          ? "bg-[#06070a]/75 border-b border-white/[0.1] shadow-2xl"
+          ? "bg-[#06070a]/95 border-b border-white/[0.1] shadow-2xl"
           : scrolled
-          ? "bg-[#06070a]/90 border-b border-white/[0.08]"
+          ? "bg-[#06070a]/95 border-b border-white/[0.08]"
           : "bg-gradient-to-b from-[#06070a]/90 via-[#06070a]/40 to-transparent"
       }`}
-      style={{
-        backdropFilter: (scrolled || menuOpen || mobileSearchOpen) ? "blur(24px)" : "none",
-        WebkitBackdropFilter: (scrolled || menuOpen || mobileSearchOpen) ? "blur(24px)" : "none",
-      }}
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-16 sm:h-18">

@@ -49,8 +49,8 @@ const SERVERS = [
   { id: "cinesrc", name: "Server 1" },
   { id: "vidzee", name: "Server 2" },
   { id: "autoembed", name: "Server 3" },
-  { id: "vidfast", name: "Server 4" },
-  { id: "vidlink", name: "Server 5" },
+  { id: "vidlink", name: "Server 4" },
+  { id: "vidfast", name: "Server 5" },
   { id: "abyss", name: "Server 6" },
 ] as const;
 

@@ -52,7 +52,7 @@ export default function LatestUploads({
   };
 
   return (
-    <section aria-label="Latest Releases" className="relative pt-4 sm:pt-6">
+    <section aria-label="Latest Releases" className="relative pt-4 sm:pt-6 perf-section">
       {/* Header with Title and Tabs */}
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6 pb-3 border-b border-white/[0.08]">
         <div>

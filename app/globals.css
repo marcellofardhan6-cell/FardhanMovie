@@ -19,7 +19,6 @@
 }
 
 html {
-  scroll-behavior: smooth;
   color-scheme: dark;
   overscroll-behavior: none;
   overscroll-behavior-x: none;
@@ -37,9 +36,10 @@ body {
   overscroll-behavior-x: none;
 }
 
-/* Crisp edge and optimal contrast image downsampling */
-img {
-  image-rendering: -webkit-optimize-contrast;
+/* Skip layout & paint for offscreen sections while scrolling */
+.perf-section {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 340px;
 }
 
 /* Custom Scrollbar */

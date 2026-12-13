@@ -63,8 +63,8 @@ const SERVERS: Server[] = [
   { id: 1, name: "Server 1", key: "cinesrc" },
   { id: 2, name: "Server 2", key: "vidzee" },
   { id: 3, name: "Server 3", key: "autoembed" },
-  { id: 4, name: "Server 4", key: "vidfast" },
-  { id: 5, name: "Server 5", key: "vidlink" },
+  { id: 4, name: "Server 4", key: "vidlink" },
+  { id: 5, name: "Server 5", key: "vidfast" },
   { id: 6, name: "Server 6", key: "abyss" },
 ];
 

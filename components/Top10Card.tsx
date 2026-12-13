@@ -21,7 +21,7 @@ export default function Top10Card({ item, rank, priority = false }: Props) {
   const year = displayYear(item);
   const type = item.media_type === "tv" || isTV(item) ? "series" : "movie";
   const href = `/${type === "movie" ? "film" : "series"}/${item.id}`;
-  const posterUrl = img(item.poster_path, "w780");
+  const posterUrl = img(item.poster_path, "w342");
   const [imgSrc, setImgSrc] = useState(posterUrl);
   const rating = item.vote_average ? item.vote_average.toFixed(1) : null;
 
@@ -35,14 +35,15 @@ export default function Top10Card({ item, rank, priority = false }: Props) {
     <Link
       href={href}
       onClick={handleCardClick}
-      className="group flex items-end relative transition-all duration-300 ease-out hover:-translate-y-2 active:scale-[0.97] select-none cursor-pointer isolate"
+      className="group flex items-end relative transition-transform duration-200 ease-out hover:-translate-y-1 active:scale-[0.98] select-none cursor-pointer isolate"
+      style={{ contain: "layout style paint" }}
       aria-label={`Rank ${rank}: ${title}${year ? " (" + year + ")" : ""}`}
     >
       {/* Giant Stylized Rank Number */}
-      <div className="relative shrink-0 z-0 transform transition-transform duration-300 group-hover:scale-105">
+      <div className="relative shrink-0 z-0 transform transition-transform duration-200 group-hover:scale-105">
         <svg
           viewBox={rank === 10 ? "0 0 115 125" : "0 0 75 125"}
-          className="h-[125px] sm:h-[155px] md:h-[175px] w-auto pointer-events-none drop-shadow-lg"
+          className="h-[125px] sm:h-[155px] md:h-[175px] w-auto pointer-events-none"
           aria-hidden="true"
         >
           <text
@@ -74,18 +75,19 @@ export default function Top10Card({ item, rank, priority = false }: Props) {
           alt={`Poster ${title}`}
           fill
           sizes="(max-width: 640px) 35vw, (max-width: 1024px) 20vw, 170px"
-          className="object-cover transition-transform duration-500 ease-out group-hover:scale-108"
+          className="object-cover transition-transform duration-300 ease-out group-hover:scale-105"
           priority={priority}
+          decoding="async"
           onError={() => setImgSrc("/poster-placeholder.svg")}
         />
 
         {/* Ambient Dark Gradient Base (Reveals on Hover for Text Contrast) */}
-        <div className="absolute inset-0 bg-gradient-to-t from-black/95 via-black/40 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none z-10" />
+        <div className="absolute inset-0 bg-gradient-to-t from-black/95 via-black/40 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none z-10" />
 
         {/* Floating Top Rating Badge */}
         {rating && (
           <div
-            className="absolute top-2 left-2 z-10 flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-bold tracking-tight backdrop-blur-md bg-black/75 text-zinc-100 border border-white/10"
+            className="absolute top-2 left-2 z-10 flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-bold tracking-tight bg-black/80 text-zinc-100 border border-white/10"
           >
             <span className="text-red-500 text-[11px]">★</span>
             <span>{rating}</span>
@@ -100,10 +102,10 @@ export default function Top10Card({ item, rank, priority = false }: Props) {
             e.stopPropagation();
             toggleFavorite(item);
           }}
-          className={`absolute top-2 right-2 z-20 w-6 h-6 sm:w-7 sm:h-7 rounded-full flex items-center justify-center backdrop-blur-md border transition-all duration-200 cursor-pointer shadow-md active:scale-90 hover:scale-110 ${
+          className={`absolute top-2 right-2 z-20 w-6 h-6 sm:w-7 sm:h-7 rounded-full flex items-center justify-center border transition-colors duration-150 cursor-pointer shadow-md active:scale-90 hover:scale-105 ${
             fav
-              ? "bg-red-600 text-white border-red-500 shadow-red-900/40"
-              : "bg-black/60 text-zinc-300 border-white/15 hover:text-white hover:bg-black/85"
+              ? "bg-red-600 text-white border-red-500"
+              : "bg-black/75 text-zinc-300 border-white/15 hover:text-white hover:bg-black/90"
           }`}
           aria-label={fav ? "Remove from favorites" : "Add to favorites"}
           title={fav ? "Remove from favorites" : "Add to favorites"}

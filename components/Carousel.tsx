@@ -55,7 +55,7 @@ export default function Carousel({
   }[variant];
 
   return (
-    <section aria-label={title} className="relative group/carousel">
+    <section aria-label={title} className="relative group/carousel perf-section">
       {/* Section Header */}
       <div className="flex items-end justify-between mb-4 sm:mb-5">
         <div>

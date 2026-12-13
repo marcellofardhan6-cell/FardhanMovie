@@ -8,8 +8,7 @@ import { WatchHistoryProvider } from "@/context/WatchHistoryContext";
 import { AnimeThemeProvider } from "@/context/AnimeThemeContext";
 import { PreviewModalProvider } from "@/context/PreviewModalContext";
 import { SupportModalProvider } from "@/context/SupportModalContext";
-import NetflixPreviewModal from "@/components/NetflixPreviewModal";
-import SupportModal from "@/components/SupportModal";
+import ClientModals from "@/components/ClientModals";
 
 const inter = Inter({
   subsets: ["latin"],
@@ -184,22 +183,16 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <head>
         <link rel="preconnect" href="https://image.tmdb.org" />
         <link rel="preconnect" href="https://cinesrc.st" crossOrigin="anonymous" />
-        <link rel="preconnect" href="https://a.cineflix.st" crossOrigin="anonymous" />
-        <link rel="preconnect" href="https://a2.cineflix.st" crossOrigin="anonymous" />
         <link rel="preconnect" href="https://player.vidzee.wtf" crossOrigin="anonymous" />
         <link rel="preconnect" href="https://autoembed.me" crossOrigin="anonymous" />
-        <link rel="preconnect" href="https://vidfast.vc" crossOrigin="anonymous" />
-        <link rel="preconnect" href="https://vidlink.pro" crossOrigin="anonymous" />
-        <link rel="preconnect" href="https://vidsrc.su" crossOrigin="anonymous" />
-        <link rel="preconnect" href="https://player.abyssplayer.com" crossOrigin="anonymous" />
         <link rel="dns-prefetch" href="https://image.tmdb.org" />
         <link rel="dns-prefetch" href="https://cinesrc.st" />
         <link rel="dns-prefetch" href="https://a.cineflix.st" />
         <link rel="dns-prefetch" href="https://a2.cineflix.st" />
         <link rel="dns-prefetch" href="https://player.vidzee.wtf" />
         <link rel="dns-prefetch" href="https://autoembed.me" />
-        <link rel="dns-prefetch" href="https://vidfast.vc" />
         <link rel="dns-prefetch" href="https://vidlink.pro" />
+        <link rel="dns-prefetch" href="https://vidfast.vc" />
         <link rel="dns-prefetch" href="https://vidsrc.su" />
         <link rel="dns-prefetch" href="https://player.abyssplayer.com" />
         <link rel="icon" type="image/x-icon" href="/favicon.ico" />
@@ -234,8 +227,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                   <Navbar />
                   <main className="min-h-screen">{children}</main>
                   <Footer />
-                  <NetflixPreviewModal />
-                  <SupportModal />
+                  <ClientModals />
                 </SupportModalProvider>
               </PreviewModalProvider>
             </WatchHistoryProvider>
