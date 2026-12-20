@@ -47,10 +47,10 @@ interface DetailApiResponse {
 
 const SERVERS = [
   { id: "cinesrc", name: "Server 1" },
-  { id: "vidzee", name: "Server 2" },
-  { id: "autoembed", name: "Server 3" },
-  { id: "vidlink", name: "Server 4" },
-  { id: "vidfast", name: "Server 5" },
+  { id: "vidlink", name: "Server 2" },
+  { id: "vidsrcsh", name: "Server 3" },
+  { id: "vidsrcsu", name: "Server 4" },
+  { id: "autoembed", name: "Server 5" },
   { id: "abyss", name: "Server 6" },
 ] as const;
 
@@ -946,7 +946,7 @@ export default function NetflixPreviewModal() {
         setIsTheaterOpen(Boolean(autoPlay));
 
         // Restore server from URL or sessionStorage if previously selected
-        const validServers = ["cinesrc", "vidzee", "autoembed", "vidfast", "vidlink", "abyss"] as const;
+        const validServers = ["cinesrc", "vidlink", "vidsrcsh", "vidsrcsu", "autoembed", "abyss"] as const;
         let chosenServer: typeof validServers[number] = "cinesrc";
         if (typeof window !== "undefined") {
           const urlServer = new URLSearchParams(window.location.search).get("server");
@@ -1059,22 +1059,22 @@ export default function NetflixPreviewModal() {
       ? resolvedType === "tv"
         ? `https://cinesrc.st/embed/tv/${idStr}?s=${selectedSeason}&e=${selectedEpisode}`
         : `https://cinesrc.st/embed/movie/${idStr}`
-      : activeServer === "vidzee"
-      ? resolvedType === "tv"
-        ? `https://player.vidzee.wtf/embed/tv/${idStr}/${selectedSeason}/${selectedEpisode}`
-        : `https://player.vidzee.wtf/embed/movie/${idStr}`
-      : activeServer === "autoembed"
-      ? resolvedType === "tv"
-        ? `https://autoembed.me/tv/tmdb/${idStr}-${selectedSeason}-${selectedEpisode}`
-        : `https://autoembed.me/movie/tmdb/${idStr}`
-      : activeServer === "vidfast"
-      ? resolvedType === "tv"
-        ? `https://vidfast.vc/tv/${idStr}/${selectedSeason}/${selectedEpisode}?autoPlay=true&theme=e50914`
-        : `https://vidfast.vc/movie/${idStr}?autoPlay=true&theme=e50914`
       : activeServer === "vidlink"
       ? resolvedType === "tv"
         ? `https://vidlink.pro/tv/${idStr}/${selectedSeason}/${selectedEpisode}?primaryColor=e50914&secondaryColor=12141a&iconColor=e50914&autoplay=true`
         : `https://vidlink.pro/movie/${idStr}?primaryColor=e50914&secondaryColor=12141a&iconColor=e50914&autoplay=true`
+      : activeServer === "vidsrcsh"
+      ? resolvedType === "tv"
+        ? `https://vidsrc.sh/embed/tv/${idStr}/${selectedSeason}/${selectedEpisode}`
+        : `https://vidsrc.sh/embed/movie/${idStr}`
+      : activeServer === "vidsrcsu"
+      ? resolvedType === "tv"
+        ? `https://vidsrc.su/embed/tv/${idStr}/${selectedSeason}/${selectedEpisode}`
+        : `https://vidsrc.su/embed/movie/${idStr}`
+      : activeServer === "autoembed"
+      ? resolvedType === "tv"
+        ? `https://autoembed.me/tv/tmdb/${idStr}-${selectedSeason}-${selectedEpisode}`
+        : `https://autoembed.me/movie/tmdb/${idStr}`
       : getAbyssServerUrl(idStr, resolvedType, selectedSeason, selectedEpisode);
 
   const currentServerObj = SERVERS.find((s) => s.id === activeServer) || SERVERS[0];
@@ -1177,7 +1177,7 @@ export default function NetflixPreviewModal() {
               <button
                 type="button"
                 onClick={handleStopPlay}
-                className="flex items-center justify-center w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-[#12141a]/95 hover:bg-black text-white border border-white/25 shadow-xl backdrop-blur-md cursor-pointer active:scale-95 transition-all shrink-0"
+                className="flex items-center justify-center w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-[#12141a]/95 hover:bg-black text-white border border-white/25 shadow-xl cursor-pointer active:scale-95 transition-colors shrink-0"
                 title="Kembali ke Detail"
                 aria-label="Kembali ke Detail"
               >
@@ -1216,7 +1216,7 @@ export default function NetflixPreviewModal() {
               )}
 
               {/* DESKTOP (>= sm): Clean segmented buttons */}
-              <div className="hidden sm:flex items-center gap-1 bg-[#12141a]/95 p-1 rounded-xl border border-white/20 backdrop-blur-md">
+              <div className="hidden sm:flex items-center gap-1 bg-[#12141a]/95 p-1 rounded-xl border border-white/20">
                 {SERVERS.map((s) => (
                   <button
                     key={s.id}
@@ -1237,7 +1237,7 @@ export default function NetflixPreviewModal() {
               <button
                 type="button"
                 onClick={() => setIsMobileServerDrawerOpen(true)}
-                className="flex sm:hidden items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-[#12141a]/95 hover:bg-black text-white border border-white/25 shadow-xl backdrop-blur-md cursor-pointer active:scale-95 transition-all text-xs font-semibold"
+                className="flex sm:hidden items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-[#12141a]/95 hover:bg-black text-white border border-white/25 shadow-xl cursor-pointer active:scale-95 transition-colors text-xs font-semibold"
                 title="Pilih Server"
                 aria-label="Pilih Server"
               >
@@ -1252,7 +1252,7 @@ export default function NetflixPreviewModal() {
               <button
                 type="button"
                 onClick={handleToggleRotate}
-                className={`p-1.5 sm:p-2 rounded-xl border shadow-xl backdrop-blur-md cursor-pointer active:scale-95 transition-all ${
+                className={`p-1.5 sm:p-2 rounded-xl border shadow-xl cursor-pointer active:scale-95 transition-colors ${
                   isForceLandscape
                     ? "bg-red-600 text-white border-red-500 shadow-red-900/40"
                     : "bg-[#12141a]/95 hover:bg-black text-white border-white/20"
@@ -1269,7 +1269,7 @@ export default function NetflixPreviewModal() {
               <button
                 type="button"
                 onClick={toggleFullscreen}
-                className="p-1.5 sm:p-2 rounded-xl bg-[#12141a]/95 hover:bg-black text-white border border-white/20 shadow-xl backdrop-blur-md cursor-pointer active:scale-95 transition-all"
+                className="p-1.5 sm:p-2 rounded-xl bg-[#12141a]/95 hover:bg-black text-white border border-white/20 shadow-xl cursor-pointer active:scale-95 transition-colors"
                 title={isNativeFullscreen ? "Exit Fullscreen" : "Fullscreen"}
                 aria-label={isNativeFullscreen ? "Exit Fullscreen" : "Fullscreen"}
               >

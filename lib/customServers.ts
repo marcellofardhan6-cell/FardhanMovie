@@ -5,6 +5,8 @@
 export const DEDICATED_ABYSS_SOURCES: Record<string, string> = {
   // 402 Rumah Sakit Angker Korea (2026) - Server 2 Ngefilm (AbyssPlayer)
   "1475375": "https://player.abyssplayer.com/cXnpCNkuF",
+  // Children of Heaven (2026) - Server 2 Ngefilm (AbyssPlayer)
+  "1415360": "https://player.abyssplayer.com/lDmP5lEtv",
 };
 
 /**
@@ -23,8 +25,8 @@ export function getAbyssServerUrl(
     return DEDICATED_ABYSS_SOURCES[idStr];
   }
 
-  // Fallback high-speed Singapore-edge server for titles without a direct Abyss hash
+  // Fallback distinct fast HKG-edge server for titles without a direct Abyss hash
   return type === "tv"
-    ? `https://vidsrc.su/embed/tv/${idStr}/${season}/${episode}`
-    : `https://vidsrc.su/embed/movie/${idStr}`;
+    ? `https://vidfast.vc/tv/${idStr}/${season}/${episode}?autoPlay=true&theme=e50914`
+    : `https://vidfast.vc/movie/${idStr}?autoPlay=true&theme=e50914`;
 }
