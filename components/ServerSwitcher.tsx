@@ -87,28 +87,6 @@ export default function ServerSwitcher(props: Props) {
   const [isLoading, setIsLoading] = useState(true);
   const [showHelp, setShowHelp] = useState(false);
   const [isFullscreen, setIsFullscreen] = useState(false);
-  const [adBlockEnabled, setAdBlockEnabled] = useState<boolean>(() => {
-    if (typeof window !== "undefined") {
-      try {
-        const saved = localStorage.getItem("fardtv_adblock");
-        return saved === null ? true : saved === "1";
-      } catch {
-        return true;
-      }
-    }
-    return true;
-  });
-  const toggleAdBlock = useCallback(() => {
-    setAdBlockEnabled((prev) => {
-      const next = !prev;
-      if (typeof window !== "undefined") {
-        try {
-          localStorage.setItem("fardtv_adblock", next ? "1" : "0");
-        } catch {}
-      }
-      return next;
-    });
-  }, []);
   const [downloadOpen, setDownloadOpen] = useState(false);
   const [resumeToast, setResumeToast] = useState<string | null>(null);
   const [startAtSec, setStartAtSec] = useState<number>(0);
@@ -364,28 +342,6 @@ export default function ServerSwitcher(props: Props) {
                 </a>
               )}
 
-              {/* AdBlock Popup/Redirect Shield Toggle (ON by default) */}
-              <button
-                type="button"
-                onClick={toggleAdBlock}
-                className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold border transition-colors cursor-pointer ${
-                  adBlockEnabled
-                    ? "bg-emerald-600/20 text-emerald-300 border-emerald-500/40 hover:bg-emerald-600/30"
-                    : "bg-white/[0.05] text-zinc-400 border-white/[0.08] hover:text-white hover:bg-white/[0.1]"
-                }`}
-                title={adBlockEnabled ? "AdBlock Aktif (blokir pop-up & redirect). Klik jika server menolak diputar." : "AdBlock Nonaktif. Klik untuk aktifkan blokir iklan pop-up."}
-                aria-pressed={adBlockEnabled}
-                aria-label="Toggle AdBlock"
-              >
-                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                  <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
-                  {adBlockEnabled && <path d="m9 12 2 2 4-4" />}
-                </svg>
-                <span className="hidden sm:inline text-[11px] font-medium">
-                  {adBlockEnabled ? "AdBlock ON" : "AdBlock OFF"}
-                </span>
-              </button>
-
               {title && (
                 <a
                   href={`https://www.google.com/search?q=${encodeURIComponent(
@@ -594,7 +550,7 @@ export default function ServerSwitcher(props: Props) {
 
           {/* High compatibility wildcard fullscreen iframe */}
           <iframe
-            key={`${src}-${isTrailerActive ? "trailer" : activeServer}-${adBlockEnabled ? "ab1" : "ab0"}`}
+            key={`${src}-${isTrailerActive ? "trailer" : activeServer}`}
             src={src}
             title={isTrailerActive ? "Official Trailer" : `Streaming Player - ${currentServer.name}`}
             className="absolute inset-0 w-full h-full border-0"
@@ -602,11 +558,6 @@ export default function ServerSwitcher(props: Props) {
             allowFullScreen={true}
             loading="eager"
             referrerPolicy="no-referrer-when-downgrade"
-            sandbox={
-              adBlockEnabled && !isTrailerActive
-                ? "allow-scripts allow-same-origin allow-forms allow-presentation"
-                : undefined
-            }
             onLoad={handleLoad}
             onError={handleIframeError}
           />
