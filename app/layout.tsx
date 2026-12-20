@@ -9,6 +9,7 @@ import { AnimeThemeProvider } from "@/context/AnimeThemeContext";
 import { PreviewModalProvider } from "@/context/PreviewModalContext";
 import { SupportModalProvider } from "@/context/SupportModalContext";
 import ClientModals from "@/components/ClientModals";
+import AdBlockShield from "@/components/AdBlockShield";
 
 const inter = Inter({
   subsets: ["latin"],
@@ -224,6 +225,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             <WatchHistoryProvider>
               <PreviewModalProvider>
                 <SupportModalProvider>
+                  <AdBlockShield />
                   <Navbar />
                   <main className="min-h-screen">{children}</main>
                   <Footer />
