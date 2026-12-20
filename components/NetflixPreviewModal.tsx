@@ -376,7 +376,9 @@ export default function NetflixPreviewModal() {
   // Fetch full details when modal opens
   const fetchDetail = useCallback(async (id: number, type: "movie" | "tv", season: number = 1) => {
     try {
-      const res = await fetch(`/api/detail?id=${id}&type=${type}&season=${season}`);
+      const res = await fetch(`/api/detail?id=${id}&type=${type}&season=${season}`, {
+        cache: "no-store",
+      });
       if (!res.ok) return;
       const data: DetailApiResponse = await res.json();
       setDetailData(data);
@@ -399,7 +401,9 @@ export default function NetflixPreviewModal() {
       if (!seasonEpisodesMap[newSeason] && activeItem) {
         setLoadingSeasonEpisodes(true);
         try {
-          const res = await fetch(`/api/episodes?id=${activeItem.id}&season=${newSeason}`);
+          const res = await fetch(`/api/episodes?id=${activeItem.id}&season=${newSeason}`, {
+            cache: "no-store",
+          });
           if (res.ok) {
             const json = await res.json();
             if (json.episodes && json.episodes.length > 0) {

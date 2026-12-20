@@ -43,14 +43,14 @@ function setCached<T>(key: string, data: T, ttlSeconds: number = 1800) {
   });
 }
 
-async function tmdbGet(url: string): Promise<Response> {
+async function tmdbGet(url: string, revalidateSeconds: number = 1800): Promise<Response> {
   if (!TOKEN) {
     throw new Error("TMDB_READ_ACCESS_TOKEN belum diset di environment variables");
   }
   return fetch(url, {
     headers,
     signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
-    next: { revalidate: 1800 },
+    next: { revalidate: revalidateSeconds },
   });
 }
 
@@ -74,7 +74,7 @@ async function tmdbFetch<T>(
   }
 
   try {
-    const res = await tmdbGet(url.toString());
+    const res = await tmdbGet(url.toString(), ttlSeconds);
     if (!res.ok) {
       if (cached.hit) return cached.data!;
       throw new Error(`TMDB error: ${res.status} ${path}`);
@@ -298,7 +298,7 @@ export async function getMovieDetail(id: string) {
 }
 
 export async function getTVDetail(id: string) {
-  return tmdbFetch<MovieDetail>(`/tv/${id}`);
+  return tmdbFetch<MovieDetail>(`/tv/${id}`, undefined, 60);
 }
 
 export async function getMovieCredits(id: string) {
@@ -318,7 +318,7 @@ export async function getTVRecommendations(id: string) {
 }
 
 export async function getSeasonEpisodes(tvId: string, season: number) {
-  const data = await tmdbFetch<{ episodes: Episode[] }>(`/tv/${tvId}/season/${season}`);
+  const data = await tmdbFetch<{ episodes: Episode[] }>(`/tv/${tvId}/season/${season}`, undefined, 60);
   return data.episodes;
 }
 
