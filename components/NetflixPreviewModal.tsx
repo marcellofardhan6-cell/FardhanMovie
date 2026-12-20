@@ -278,6 +278,28 @@ export default function NetflixPreviewModal() {
     return false;
   });
   const [activeServer, setActiveServer] = useState<ServerId>("cinesrc");
+  const [adBlockEnabled, setAdBlockEnabled] = useState<boolean>(() => {
+    if (typeof window !== "undefined") {
+      try {
+        const saved = localStorage.getItem("fardtv_adblock");
+        return saved === null ? true : saved === "1";
+      } catch {
+        return true;
+      }
+    }
+    return true;
+  });
+  const toggleAdBlock = useCallback(() => {
+    setAdBlockEnabled((prev) => {
+      const next = !prev;
+      if (typeof window !== "undefined") {
+        try {
+          localStorage.setItem("fardtv_adblock", next ? "1" : "0");
+        } catch {}
+      }
+      return next;
+    });
+  }, []);
   const [controlsVisible, setControlsVisible] = useState(true);
   const [isMobileServerDrawerOpen, setIsMobileServerDrawerOpen] = useState(false);
   const [isNativeFullscreen, setIsNativeFullscreen] = useState(false);
@@ -1248,6 +1270,26 @@ export default function NetflixPreviewModal() {
                 </svg>
               </button>
 
+              {/* AdBlock Popup/Redirect Shield Toggle (ON by default) */}
+              <button
+                type="button"
+                onClick={toggleAdBlock}
+                className={`inline-flex items-center gap-1 px-2 sm:px-2.5 py-1.5 rounded-xl border text-xs font-semibold transition-colors cursor-pointer active:scale-95 ${
+                  adBlockEnabled
+                    ? "bg-emerald-600/20 text-emerald-300 border-emerald-500/40 hover:bg-emerald-600/30"
+                    : "bg-[#12141a]/95 text-zinc-400 border-white/20 hover:text-white"
+                }`}
+                title={adBlockEnabled ? "AdBlock Aktif (blokir pop-up & redirect). Klik jika server menolak diputar." : "AdBlock Nonaktif. Klik untuk aktifkan blokir iklan pop-up."}
+                aria-pressed={adBlockEnabled}
+                aria-label="Toggle AdBlock"
+              >
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+                  {adBlockEnabled && <path d="m9 12 2 2 4-4" />}
+                </svg>
+                <span className="hidden md:inline">{adBlockEnabled ? "AdBlock ON" : "AdBlock OFF"}</span>
+              </button>
+
               {/* Rotate Button (for mobile landscape) */}
               <button
                 type="button"
@@ -1290,13 +1332,18 @@ export default function NetflixPreviewModal() {
           <div className="relative w-full h-full bg-black isolate" style={{ transform: "translateZ(0)" }}>
             <iframe
               ref={theaterIframeRef}
-              key={`${activeServer}-${idStr}-${selectedSeason}-${selectedEpisode}`}
+              key={`${activeServer}-${idStr}-${selectedSeason}-${selectedEpisode}-${adBlockEnabled ? "ab1" : "ab0"}`}
               src={streamUrl}
               title={title}
               className="w-full h-full border-0 block"
               scrolling="no"
               referrerPolicy="no-referrer-when-downgrade"
               loading="eager"
+              sandbox={
+                adBlockEnabled
+                  ? "allow-scripts allow-same-origin allow-forms allow-presentation"
+                  : undefined
+              }
               // @ts-ignore
               fetchpriority="high"
               allow="accelerometer *; autoplay *; clipboard-write *; encrypted-media *; gyroscope *; picture-in-picture *; web-share *; fullscreen *"
