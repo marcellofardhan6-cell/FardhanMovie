@@ -25,8 +25,8 @@ export function getAbyssServerUrl(
     return DEDICATED_ABYSS_SOURCES[idStr];
   }
 
-  // Fallback distinct fast HKG-edge server for titles without a direct Abyss hash
+  // Fallback backup server for titles without a direct Abyss hash
   return type === "tv"
-    ? `https://vidfast.vc/tv/${idStr}/${season}/${episode}?autoPlay=true&theme=e50914`
-    : `https://vidfast.vc/movie/${idStr}?autoPlay=true&theme=e50914`;
+    ? `https://vidlink.pro/tv/${idStr}/${season}/${episode}?primaryColor=e50914&secondaryColor=12141a&iconColor=e50914&autoplay=true`
+    : `https://vidlink.pro/movie/${idStr}?primaryColor=e50914&secondaryColor=12141a&iconColor=e50914&autoplay=true`;
 }

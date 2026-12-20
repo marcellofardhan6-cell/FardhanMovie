@@ -34,14 +34,14 @@ function buildServerUrl(server: Server, props: Props, isAnimeTheme?: boolean, st
       return type === "movie"
         ? `https://cinesrc.st/embed/movie/${id}`
         : `https://cinesrc.st/embed/tv/${id}?s=${season}&e=${episode}`;
-    case "vidlink":
+    case "vidrock":
       return type === "movie"
-        ? `https://vidlink.pro/movie/${id}?primaryColor=e50914&secondaryColor=12141a&iconColor=e50914&autoplay=true`
-        : `https://vidlink.pro/tv/${id}/${season}/${episode}?primaryColor=e50914&secondaryColor=12141a&iconColor=e50914&autoplay=true`;
-    case "vidsrcsh":
+        ? `https://vidrock.net/movie/${id}`
+        : `https://vidrock.net/tv/${id}/${season}/${episode}`;
+    case "vidfast":
       return type === "movie"
-        ? `https://vidsrc.sh/embed/movie/${id}`
-        : `https://vidsrc.sh/embed/tv/${id}/${season}/${episode}`;
+        ? `https://vidfast.vc/movie/${id}?autoPlay=true&theme=e50914`
+        : `https://vidfast.vc/tv/${id}/${season}/${episode}?autoPlay=true&theme=e50914`;
     case "vidsrcsu":
       return type === "movie"
         ? `https://vidsrc.su/embed/movie/${id}`
@@ -61,8 +61,8 @@ function buildServerUrl(server: Server, props: Props, isAnimeTheme?: boolean, st
 
 const SERVERS: Server[] = [
   { id: 1, name: "Server 1", key: "cinesrc" },
-  { id: 2, name: "Server 2", key: "vidlink" },
-  { id: 3, name: "Server 3", key: "vidsrcsh" },
+  { id: 2, name: "Server 2", key: "vidrock" },
+  { id: 3, name: "Server 3", key: "vidfast" },
   { id: 4, name: "Server 4", key: "vidsrcsu" },
   { id: 5, name: "Server 5", key: "autoembed" },
   { id: 6, name: "Server 6", key: "abyss" },

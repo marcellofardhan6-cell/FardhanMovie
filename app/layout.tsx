@@ -183,17 +183,17 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <head>
         <link rel="preconnect" href="https://image.tmdb.org" />
         <link rel="preconnect" href="https://cinesrc.st" crossOrigin="anonymous" />
-        <link rel="preconnect" href="https://vidlink.pro" crossOrigin="anonymous" />
-        <link rel="preconnect" href="https://vidsrc.sh" crossOrigin="anonymous" />
+        <link rel="preconnect" href="https://vidrock.net" crossOrigin="anonymous" />
+        <link rel="preconnect" href="https://vidfast.vc" crossOrigin="anonymous" />
         <link rel="dns-prefetch" href="https://image.tmdb.org" />
         <link rel="dns-prefetch" href="https://cinesrc.st" />
         <link rel="dns-prefetch" href="https://a.cineflix.st" />
         <link rel="dns-prefetch" href="https://a2.cineflix.st" />
-        <link rel="dns-prefetch" href="https://vidlink.pro" />
-        <link rel="dns-prefetch" href="https://vidsrc.sh" />
+        <link rel="dns-prefetch" href="https://vidrock.net" />
+        <link rel="dns-prefetch" href="https://vidfast.vc" />
         <link rel="dns-prefetch" href="https://vidsrc.su" />
         <link rel="dns-prefetch" href="https://autoembed.me" />
-        <link rel="dns-prefetch" href="https://vidfast.vc" />
+        <link rel="dns-prefetch" href="https://vidlink.pro" />
         <link rel="dns-prefetch" href="https://player.abyssplayer.com" />
         <link rel="icon" type="image/x-icon" href="/favicon.ico" />
         <link rel="icon" type="image/png" sizes="192x192" href="/icon" />

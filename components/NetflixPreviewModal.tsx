@@ -47,8 +47,8 @@ interface DetailApiResponse {
 
 const SERVERS = [
   { id: "cinesrc", name: "Server 1" },
-  { id: "vidlink", name: "Server 2" },
-  { id: "vidsrcsh", name: "Server 3" },
+  { id: "vidrock", name: "Server 2" },
+  { id: "vidfast", name: "Server 3" },
   { id: "vidsrcsu", name: "Server 4" },
   { id: "autoembed", name: "Server 5" },
   { id: "abyss", name: "Server 6" },
@@ -946,7 +946,7 @@ export default function NetflixPreviewModal() {
         setIsTheaterOpen(Boolean(autoPlay));
 
         // Restore server from URL or sessionStorage if previously selected
-        const validServers = ["cinesrc", "vidlink", "vidsrcsh", "vidsrcsu", "autoembed", "abyss"] as const;
+        const validServers = ["cinesrc", "vidrock", "vidfast", "vidsrcsu", "autoembed", "abyss"] as const;
         let chosenServer: typeof validServers[number] = "cinesrc";
         if (typeof window !== "undefined") {
           const urlServer = new URLSearchParams(window.location.search).get("server");
@@ -1059,14 +1059,14 @@ export default function NetflixPreviewModal() {
       ? resolvedType === "tv"
         ? `https://cinesrc.st/embed/tv/${idStr}?s=${selectedSeason}&e=${selectedEpisode}`
         : `https://cinesrc.st/embed/movie/${idStr}`
-      : activeServer === "vidlink"
+      : activeServer === "vidrock"
       ? resolvedType === "tv"
-        ? `https://vidlink.pro/tv/${idStr}/${selectedSeason}/${selectedEpisode}?primaryColor=e50914&secondaryColor=12141a&iconColor=e50914&autoplay=true`
-        : `https://vidlink.pro/movie/${idStr}?primaryColor=e50914&secondaryColor=12141a&iconColor=e50914&autoplay=true`
-      : activeServer === "vidsrcsh"
+        ? `https://vidrock.net/tv/${idStr}/${selectedSeason}/${selectedEpisode}`
+        : `https://vidrock.net/movie/${idStr}`
+      : activeServer === "vidfast"
       ? resolvedType === "tv"
-        ? `https://vidsrc.sh/embed/tv/${idStr}/${selectedSeason}/${selectedEpisode}`
-        : `https://vidsrc.sh/embed/movie/${idStr}`
+        ? `https://vidfast.vc/tv/${idStr}/${selectedSeason}/${selectedEpisode}?autoPlay=true&theme=e50914`
+        : `https://vidfast.vc/movie/${idStr}?autoPlay=true&theme=e50914`
       : activeServer === "vidsrcsu"
       ? resolvedType === "tv"
         ? `https://vidsrc.su/embed/tv/${idStr}/${selectedSeason}/${selectedEpisode}`
