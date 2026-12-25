@@ -7,7 +7,7 @@ import { useAuth } from "@/context/AuthContext";
 import MovieCard from "@/components/MovieCard";
 
 export default function FavoritesPage() {
-  const { favorites, favoritesCount, isSyncing } = useFavorites();
+  const { favorites, favoritesCount } = useFavorites();
   const { user, openAuthModal } = useAuth();
   const [filterType, setFilterType] = useState<"all" | "movie" | "tv">("all");
 
@@ -21,17 +21,6 @@ export default function FavoritesPage() {
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6">
         <div>
-          <div className="flex items-center gap-2 mb-2">
-            <span className="w-2 h-2 rounded-full bg-red-600 animate-pulse" />
-            <span className="text-xs font-bold text-red-500 uppercase tracking-wider">
-              Your Watchlist
-            </span>
-            {user && (
-              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/25">
-                {isSyncing ? "Menyinkronkan..." : "Tersinkron"}
-              </span>
-            )}
-          </div>
           <h1 className="text-2xl sm:text-4xl font-extrabold text-white tracking-tight">
             My Favorites
           </h1>
