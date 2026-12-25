@@ -3,6 +3,7 @@ import { Fraunces, Inter } from "next/font/google";
 import "./globals.css";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
+import { AuthProvider } from "@/context/AuthContext";
 import { FavoritesProvider } from "@/context/FavoritesContext";
 import { WatchHistoryProvider } from "@/context/WatchHistoryContext";
 import { AnimeThemeProvider } from "@/context/AnimeThemeContext";
@@ -220,21 +221,23 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         />
       </head>
       <body>
-        <AnimeThemeProvider>
-          <FavoritesProvider>
-            <WatchHistoryProvider>
-              <PreviewModalProvider>
-                <SupportModalProvider>
-                  <AdBlockShield />
-                  <Navbar />
-                  <main className="min-h-screen">{children}</main>
-                  <Footer />
-                  <ClientModals />
-                </SupportModalProvider>
-              </PreviewModalProvider>
-            </WatchHistoryProvider>
-          </FavoritesProvider>
-        </AnimeThemeProvider>
+        <AuthProvider>
+          <AnimeThemeProvider>
+            <FavoritesProvider>
+              <WatchHistoryProvider>
+                <PreviewModalProvider>
+                  <SupportModalProvider>
+                    <AdBlockShield />
+                    <Navbar />
+                    <main className="min-h-screen">{children}</main>
+                    <Footer />
+                    <ClientModals />
+                  </SupportModalProvider>
+                </PreviewModalProvider>
+              </WatchHistoryProvider>
+            </FavoritesProvider>
+          </AnimeThemeProvider>
+        </AuthProvider>
       </body>
     </html>
   );
