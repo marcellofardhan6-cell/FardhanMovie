@@ -542,9 +542,6 @@ export default function Navbar() {
                           {(user.user_metadata?.full_name as string | undefined) || "Akun FardTV"}
                         </p>
                         <p className="text-[11px] text-zinc-400 truncate">{user.email}</p>
-                        <p className="text-[10px] text-emerald-400 font-semibold mt-1">
-                          Tersinkron antar device
-                        </p>
                       </div>
                       <Link
                         href="/favorites"
