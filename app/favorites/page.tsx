@@ -79,32 +79,18 @@ export default function FavoritesPage() {
         )}
       </div>
 
-      {/* Guest Sync Banner */}
+      {/* Guest Sync Hint */}
       {!user && (
-        <div className="mb-8 flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-2xl bg-white/[0.04] border border-white/[0.08] px-4 py-3.5">
-          <div className="text-xs sm:text-sm text-zinc-300">
-            <span className="font-semibold text-white">Mau favorit & history aman saat pindah HP/laptop?</span>{" "}
-            <span className="text-zinc-400">
-              Daftar atau masuk sekarang — semua film yang sudah di-love tidak akan hilang.
-            </span>
-          </div>
-          <div className="flex items-center gap-2 shrink-0">
-            <button
-              type="button"
-              onClick={() => openAuthModal("login")}
-              className="px-3.5 py-2 rounded-xl text-xs font-semibold text-zinc-200 hover:text-white bg-white/[0.06] hover:bg-white/[0.12] border border-white/[0.1] transition-colors cursor-pointer"
-            >
-              Masuk
-            </button>
-            <button
-              type="button"
-              onClick={() => openAuthModal("register")}
-              className="px-3.5 py-2 rounded-xl text-xs font-bold text-white bg-red-600 hover:bg-red-500 transition-colors cursor-pointer shadow-sm shadow-red-950/50"
-            >
-              Daftar
-            </button>
-          </div>
-        </div>
+        <p className="mb-6 text-xs text-zinc-400">
+          <button
+            type="button"
+            onClick={() => openAuthModal("login")}
+            className="text-white underline underline-offset-2 hover:text-red-400 transition-colors cursor-pointer"
+          >
+            Masuk / Daftar
+          </button>{" "}
+          agar favorit & riwayat tidak hilang saat pindah device.
+        </p>
       )}
 
       {/* Content */}
