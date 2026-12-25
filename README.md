@@ -23,8 +23,22 @@ Buka [http://localhost:3000](http://localhost:3000).
 | `TMDB_API_KEY` | API key (v3) dari TMDB |
 | `TMDB_READ_ACCESS_TOKEN` | API Read Access Token (v4, JWT panjang) |
 | `NEXT_PUBLIC_TMDB_IMAGE_BASE` | `https://image.tmdb.org/t/p` |
+| `NEXT_PUBLIC_SUPABASE_URL` | Project URL dari Supabase (Project Settings > API) |
+| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Anon/public key dari Supabase (Project Settings > API) |
 
 4. Deploy
+
+## Setup Akun & Sinkronisasi (Supabase)
+
+Agar daftar Favorites & Continue Watching tersinkron antar perangkat (dengan migrasi otomatis data guest dari localStorage tanpa hilang):
+
+1. Buat project gratis di [supabase.com](https://supabase.com/)
+2. Buka **SQL Editor**, lalu jalankan isi file `supabase/schema.sql` untuk membuat tabel `user_favorites` dan `user_watch_history` beserta Row Level Security (RLS).
+3. Di **Project Settings > API**, salin `Project URL` dan `anon public key` ke `.env.local` (lokal) atau Environment Variables di Vercel sebagai `NEXT_PUBLIC_SUPABASE_URL` dan `NEXT_PUBLIC_SUPABASE_ANON_KEY`.
+4. Di **Authentication > URL Configuration**:
+   - **Site URL**: `https://fardtv.my.id` (atau domain Vercel kamu)
+   - **Redirect URLs**: tambahkan `https://fardtv.my.id/auth/callback` dan `http://localhost:3000/auth/callback`
+5. Untuk **Login dengan Google**: buka **Authentication > Providers > Google**, aktifkan, lalu masukkan Client ID & Client Secret dari Google Cloud Console (Authorized Redirect URI mengikuti Callback URL yang ditampilkan Supabase).
 
 ## Mendapatkan TMDB API Key
 

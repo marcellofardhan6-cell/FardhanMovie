@@ -9,6 +9,7 @@ import Logo from "@/components/Logo";
 import { useAnimeTheme } from "@/context/AnimeThemeContext";
 import { usePreviewModal } from "@/context/PreviewModalContext";
 import { useSupportModal } from "@/context/SupportModalContext";
+import { useAuth } from "@/context/AuthContext";
 
 interface LiveSearchResult {
   id: number;
@@ -25,6 +26,9 @@ export default function Navbar() {
   const { isAnimeTheme } = useAnimeTheme();
   const { openPreview } = usePreviewModal();
   const { openSupport } = useSupportModal();
+  const { user, openAuthModal, signOut, isLoading: authLoading } = useAuth();
+  const [accountMenuOpen, setAccountMenuOpen] = useState(false);
+  const accountMenuRef = useRef<HTMLDivElement>(null);
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [mobileSearchOpen, setMobileSearchOpen] = useState(false);
@@ -50,9 +54,10 @@ export default function Navbar() {
     setMenuOpen(false);
     setMobileSearchOpen(false);
     setSearchDropdownOpen(false);
+    setAccountMenuOpen(false);
   }, [pathname]);
 
-  // Click outside listener to close search dropdown
+  // Click outside listener to close search & account dropdowns
   useEffect(() => {
     function handleClickOutside(e: MouseEvent) {
       if (
@@ -60,6 +65,12 @@ export default function Navbar() {
         !desktopSearchContainerRef.current.contains(e.target as Node)
       ) {
         setSearchDropdownOpen(false);
+      }
+      if (
+        accountMenuRef.current &&
+        !accountMenuRef.current.contains(e.target as Node)
+      ) {
+        setAccountMenuOpen(false);
       }
     }
     document.addEventListener("mousedown", handleClickOutside);
@@ -105,6 +116,7 @@ export default function Navbar() {
         setMenuOpen(false);
         setMobileSearchOpen(false);
         setSearchDropdownOpen(false);
+        setAccountMenuOpen(false);
         searchRef.current?.blur();
         mobileSearchRef.current?.blur();
       }
@@ -504,6 +516,84 @@ export default function Navbar() {
                 </span>
               )}
             </Link>
+
+            {/* Account Button / Profile Dropdown */}
+            <div ref={accountMenuRef} className="relative shrink-0">
+              {user ? (
+                <>
+                  <button
+                    type="button"
+                    onClick={() => setAccountMenuOpen((v) => !v)}
+                    className="flex items-center justify-center w-8 h-8 rounded-full bg-white/[0.1] hover:bg-white/[0.18] border border-white/[0.2] text-xs font-bold text-white transition-colors cursor-pointer"
+                    aria-label="Account menu"
+                    aria-expanded={accountMenuOpen}
+                    title={user.email || "Account"}
+                  >
+                    {(
+                      (user.user_metadata?.full_name as string | undefined)?.[0] ||
+                      user.email?.[0] ||
+                      "U"
+                    ).toUpperCase()}
+                  </button>
+                  {accountMenuOpen && (
+                    <div className="absolute right-0 mt-2 w-56 rounded-2xl bg-[#0c0e15]/98 backdrop-blur-xl border border-white/[0.12] shadow-2xl p-2 z-50 animate-fade-in">
+                      <div className="px-3 py-2 border-b border-white/[0.08] mb-1">
+                        <p className="text-xs font-bold text-white truncate">
+                          {(user.user_metadata?.full_name as string | undefined) || "Akun FardTV"}
+                        </p>
+                        <p className="text-[11px] text-zinc-400 truncate">{user.email}</p>
+                        <p className="text-[10px] text-emerald-400 font-semibold mt-1">
+                          Tersinkron antar device
+                        </p>
+                      </div>
+                      <Link
+                        href="/favorites"
+                        onClick={() => setAccountMenuOpen(false)}
+                        className="flex items-center justify-between px-3 py-2 rounded-xl text-xs text-zinc-200 hover:text-white hover:bg-white/[0.07] transition-colors"
+                      >
+                        <span>My Favorites</span>
+                        <span className="text-[10px] text-zinc-400">{favoritesCount}</span>
+                      </Link>
+                      <button
+                        type="button"
+                        onClick={async () => {
+                          setAccountMenuOpen(false);
+                          await signOut();
+                        }}
+                        className="w-full text-left px-3 py-2 rounded-xl text-xs font-semibold text-red-400 hover:text-red-300 hover:bg-red-500/10 transition-colors cursor-pointer"
+                      >
+                        Keluar
+                      </button>
+                    </div>
+                  )}
+                </>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => openAuthModal("login")}
+                  disabled={authLoading}
+                  className="flex items-center gap-1.5 px-2.5 py-1.5 sm:px-3 sm:py-2 rounded-lg text-xs font-semibold text-zinc-200 hover:text-white bg-white/[0.07] hover:bg-white/[0.14] border border-white/[0.12] transition-colors cursor-pointer shrink-0 disabled:opacity-50"
+                  aria-label="Masuk atau Daftar"
+                  title="Masuk / Daftar"
+                >
+                  <svg
+                    width="15"
+                    height="15"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    aria-hidden="true"
+                  >
+                    <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" />
+                    <circle cx="12" cy="7" r="4" />
+                  </svg>
+                  <span className="hidden sm:inline">Masuk</span>
+                </button>
+              )}
+            </div>
 
             {/* Support Creator Button - Gift Icon Only */}
             <button

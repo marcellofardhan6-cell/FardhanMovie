@@ -3,10 +3,12 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useFavorites } from "@/context/FavoritesContext";
+import { useAuth } from "@/context/AuthContext";
 import MovieCard from "@/components/MovieCard";
 
 export default function FavoritesPage() {
-  const { favorites, favoritesCount } = useFavorites();
+  const { favorites, favoritesCount, isSyncing } = useFavorites();
+  const { user, openAuthModal } = useAuth();
   const [filterType, setFilterType] = useState<"all" | "movie" | "tv">("all");
 
   const filteredItems = favorites.filter((item) => {
@@ -17,13 +19,18 @@ export default function FavoritesPage() {
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-28 pb-20">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6">
         <div>
           <div className="flex items-center gap-2 mb-2">
             <span className="w-2 h-2 rounded-full bg-red-600 animate-pulse" />
             <span className="text-xs font-bold text-red-500 uppercase tracking-wider">
               Your Watchlist
             </span>
+            {user && (
+              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/25">
+                {isSyncing ? "Menyinkronkan..." : "Tersinkron"}
+              </span>
+            )}
           </div>
           <h1 className="text-2xl sm:text-4xl font-extrabold text-white tracking-tight">
             My Favorites
@@ -71,6 +78,34 @@ export default function FavoritesPage() {
           </div>
         )}
       </div>
+
+      {/* Guest Sync Banner */}
+      {!user && (
+        <div className="mb-8 flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-2xl bg-white/[0.04] border border-white/[0.08] px-4 py-3.5">
+          <div className="text-xs sm:text-sm text-zinc-300">
+            <span className="font-semibold text-white">Mau favorit & history aman saat pindah HP/laptop?</span>{" "}
+            <span className="text-zinc-400">
+              Daftar atau masuk sekarang — semua film yang sudah di-love tidak akan hilang.
+            </span>
+          </div>
+          <div className="flex items-center gap-2 shrink-0">
+            <button
+              type="button"
+              onClick={() => openAuthModal("login")}
+              className="px-3.5 py-2 rounded-xl text-xs font-semibold text-zinc-200 hover:text-white bg-white/[0.06] hover:bg-white/[0.12] border border-white/[0.1] transition-colors cursor-pointer"
+            >
+              Masuk
+            </button>
+            <button
+              type="button"
+              onClick={() => openAuthModal("register")}
+              className="px-3.5 py-2 rounded-xl text-xs font-bold text-white bg-red-600 hover:bg-red-500 transition-colors cursor-pointer shadow-sm shadow-red-950/50"
+            >
+              Daftar
+            </button>
+          </div>
+        </div>
+      )}
 
       {/* Content */}
       {favoritesCount === 0 ? (
