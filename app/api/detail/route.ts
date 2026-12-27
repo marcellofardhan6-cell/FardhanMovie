@@ -1,12 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import {
-  getMovieDetail,
-  getTVDetail,
-  getMovieCredits,
-  getTVCredits,
-  getMovieRecommendations,
-  getTVRecommendations,
-  getSeasonEpisodes,
+  getMovieDetailBundle,
+  getTVDetailBundle,
   displayYear,
   Genre,
 } from "@/lib/tmdb";
@@ -15,52 +10,56 @@ export const dynamic = "force-dynamic";
 
 export async function GET(req: NextRequest) {
   const { searchParams } = new URL(req.url);
-  const id = searchParams.get("id");
+  const id = searchParams.get("id")?.trim();
   const type = searchParams.get("type") === "tv" ? "tv" : "movie";
-  const requestedSeason = parseInt(searchParams.get("season") || "1", 10) || 1;
+  const parsedSeason = parseInt(searchParams.get("season") || "1", 10);
+  const requestedSeason = Number.isFinite(parsedSeason) ? Math.min(200, Math.max(0, parsedSeason)) : 1;
 
-  if (!id) {
-    return NextResponse.json({ error: "Missing id parameter" }, { status: 400 });
+  if (!id || !/^\d+$/.test(id)) {
+    return NextResponse.json({ error: "Invalid or missing id parameter" }, { status: 400 });
   }
 
   try {
-    const [detail, credits, recs, episodes]: [any, any, any, any] = await Promise.all([
-      type === "tv" ? getTVDetail(id) : getMovieDetail(id),
-      type === "tv" ? getTVCredits(id) : getMovieCredits(id),
-      (type === "tv" ? getTVRecommendations(id) : getMovieRecommendations(id)).catch(() => ({ results: [] })),
-      type === "tv" ? getSeasonEpisodes(id, requestedSeason).catch(() => []) : Promise.resolve([]),
-    ]);
+    const bundle: any =
+      type === "tv"
+        ? await getTVDetailBundle(id, requestedSeason)
+        : await getMovieDetailBundle(id);
+
+    const credits = bundle.credits || { cast: [] };
+    const recs = bundle.recommendations || { results: [] };
+    const seasonData = type === "tv" ? bundle[`season/${requestedSeason}`] : null;
+    const episodes = Array.isArray(seasonData?.episodes) ? seasonData.episodes : [];
 
     const runtime =
-      type === "movie" && detail.runtime
-        ? `${Math.floor(detail.runtime / 60)}h ${detail.runtime % 60}m`
-        : detail.number_of_seasons
-        ? `${detail.number_of_seasons} Season${detail.number_of_seasons > 1 ? "s" : ""}`
+      type === "movie" && bundle.runtime
+        ? `${Math.floor(bundle.runtime / 60)}h ${bundle.runtime % 60}m`
+        : bundle.number_of_seasons
+        ? `${bundle.number_of_seasons} Season${bundle.number_of_seasons > 1 ? "s" : ""}`
         : null;
 
     const isAnime =
-      Boolean(detail.genres?.some((g: Genre) => g.id === 16)) &&
+      Boolean(bundle.genres?.some((g: Genre) => g.id === 16)) &&
       Boolean(
-        detail.origin_country?.includes("JP") ||
-        detail.original_language === "ja" ||
-        detail.production_countries?.some((c: { iso_3166_1?: string }) => c.iso_3166_1 === "JP")
+        bundle.origin_country?.includes("JP") ||
+        bundle.original_language === "ja" ||
+        bundle.production_countries?.some((c: { iso_3166_1?: string }) => c.iso_3166_1 === "JP")
       );
 
     return NextResponse.json(
       {
-        id: detail.id,
-        title: detail.title || detail.name || "Untitled",
-        tagline: detail.tagline || null,
-        poster_path: detail.poster_path,
-        backdrop_path: detail.backdrop_path,
-        vote_average: detail.vote_average,
+        id: bundle.id,
+        title: bundle.title || bundle.name || "Untitled",
+        tagline: bundle.tagline || null,
+        poster_path: bundle.poster_path,
+        backdrop_path: bundle.backdrop_path,
+        vote_average: bundle.vote_average,
         runtime,
-        year: displayYear(detail),
-        genres: detail.genres || [],
-        overview: detail.overview,
+        year: displayYear(bundle),
+        genres: bundle.genres || [],
+        overview: bundle.overview,
         isAnime,
-        seasons: detail.seasons || [],
-        episodes: (episodes || []).map((ep: any) => ({
+        seasons: bundle.seasons || [],
+        episodes: episodes.map((ep: any) => ({
           id: ep.id,
           episode_number: ep.episode_number,
           name: ep.name,
@@ -81,8 +80,8 @@ export async function GET(req: NextRequest) {
         headers: {
           "Cache-Control":
             type === "tv"
-              ? "public, s-maxage=60, stale-while-revalidate=300"
-              : "public, s-maxage=1800, stale-while-revalidate=900",
+              ? "public, max-age=300, s-maxage=900, stale-while-revalidate=1800"
+              : "public, max-age=300, s-maxage=1800, stale-while-revalidate=900",
         },
       }
     );
