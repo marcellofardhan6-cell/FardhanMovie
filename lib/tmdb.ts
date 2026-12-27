@@ -15,13 +15,17 @@ interface CacheEntry<T> {
   staleAt: number;
 }
 const memoryCache = new Map<string, CacheEntry<any>>();
-const MAX_CACHE_ENTRIES = 300;
+const inFlightRequests = new Map<string, Promise<unknown>>();
+const MAX_CACHE_ENTRIES = 500;
 
 function getCached<T>(key: string): { hit: boolean; data?: T; isStale?: boolean } {
   const entry = memoryCache.get(key);
   if (!entry) return { hit: false };
   const now = Date.now();
   if (now < entry.expiresAt) {
+    // Refresh insertion order for LRU behavior
+    memoryCache.delete(key);
+    memoryCache.set(key, entry);
     return { hit: true, data: entry.data as T, isStale: false };
   }
   if (now < entry.staleAt) {
@@ -59,7 +63,8 @@ async function tmdbFetch<T>(
   params?: Record<string, string>,
   ttlSeconds: number = 1800
 ): Promise<T> {
-  const cacheKey = `${path}?${new URLSearchParams(params || {}).toString()}`;
+  const sortedParams = Object.entries(params || {}).sort(([a], [b]) => a.localeCompare(b));
+  const cacheKey = `${path}?${new URLSearchParams(sortedParams).toString()}`;
   const cached = getCached<T>(cacheKey);
 
   // Return immediately from RAM in 0ms if fresh
@@ -67,29 +72,40 @@ async function tmdbFetch<T>(
     return cached.data!;
   }
 
+  // Deduplicate concurrent identical requests hitting TMDB simultaneously
+  const existing = inFlightRequests.get(cacheKey);
+  if (existing) {
+    return existing as Promise<T>;
+  }
+
   const url = new URL(`${TMDB_BASE}${path}`);
   url.searchParams.set("language", "en-US");
-  if (params) {
-    Object.entries(params).forEach(([k, v]) => url.searchParams.set(k, v));
-  }
+  sortedParams.forEach(([k, v]) => url.searchParams.set(k, v));
 
-  try {
-    const res = await tmdbGet(url.toString(), ttlSeconds);
-    if (!res.ok) {
-      if (cached.hit) return cached.data!;
-      throw new Error(`TMDB error: ${res.status} ${path}`);
-    }
+  const requestPromise = (async () => {
+    try {
+      const res = await tmdbGet(url.toString(), ttlSeconds);
+      if (!res.ok) {
+        if (cached.hit) return cached.data!;
+        throw new Error(`TMDB error: ${res.status} ${path}`);
+      }
 
-    const data = await res.json();
-    setCached(cacheKey, data, ttlSeconds);
-    return data as T;
-  } catch (error) {
-    // If request failed or timed out, gracefully return stale cache if available
-    if (cached.hit) {
-      return cached.data!;
+      const data = await res.json();
+      setCached(cacheKey, data, ttlSeconds);
+      return data as T;
+    } catch (error) {
+      // If request failed or timed out, gracefully return stale cache if available
+      if (cached.hit) {
+        return cached.data!;
+      }
+      throw error;
+    } finally {
+      inFlightRequests.delete(cacheKey);
     }
-    throw error;
-  }
+  })();
+
+  inFlightRequests.set(cacheKey, requestPromise);
+  return requestPromise;
 }
 
 // ---- Types ----
@@ -298,7 +314,27 @@ export async function getMovieDetail(id: string) {
 }
 
 export async function getTVDetail(id: string) {
-  return tmdbFetch<MovieDetail>(`/tv/${id}`, undefined, 60);
+  return tmdbFetch<MovieDetail>(`/tv/${id}`, undefined, 900);
+}
+
+export async function getMovieDetailBundle(id: string) {
+  return tmdbFetch<
+    MovieDetail & {
+      credits?: CreditsResponse;
+      recommendations?: TMDBResponse<Movie>;
+    }
+  >(`/movie/${id}`, { append_to_response: "credits,recommendations" }, 1800);
+}
+
+export async function getTVDetailBundle(id: string, season: number = 1) {
+  const seasonKey = `season/${season}`;
+  return tmdbFetch<
+    MovieDetail & {
+      credits?: CreditsResponse;
+      recommendations?: TMDBResponse<Movie>;
+      [key: string]: any;
+    }
+  >(`/tv/${id}`, { append_to_response: `credits,recommendations,${seasonKey}` }, 900);
 }
 
 export async function getMovieCredits(id: string) {
@@ -318,7 +354,7 @@ export async function getTVRecommendations(id: string) {
 }
 
 export async function getSeasonEpisodes(tvId: string, season: number) {
-  const data = await tmdbFetch<{ episodes: Episode[] }>(`/tv/${tvId}/season/${season}`, undefined, 60);
+  const data = await tmdbFetch<{ episodes: Episode[] }>(`/tv/${tvId}/season/${season}`, undefined, 900);
   return data.episodes;
 }
 
