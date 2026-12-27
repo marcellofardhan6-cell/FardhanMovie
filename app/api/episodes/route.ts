@@ -5,11 +5,12 @@ export const dynamic = "force-dynamic";
 
 export async function GET(req: NextRequest) {
   const { searchParams } = new URL(req.url);
-  const id = searchParams.get("id");
-  const season = parseInt(searchParams.get("season") || "1", 10) || 1;
+  const id = searchParams.get("id")?.trim();
+  const parsedSeason = parseInt(searchParams.get("season") || "1", 10);
+  const season = Number.isFinite(parsedSeason) ? Math.min(200, Math.max(0, parsedSeason)) : 1;
 
-  if (!id) {
-    return NextResponse.json({ error: "Missing id parameter" }, { status: 400 });
+  if (!id || !/^\d+$/.test(id)) {
+    return NextResponse.json({ error: "Invalid or missing id parameter" }, { status: 400 });
   }
 
   try {
@@ -28,7 +29,7 @@ export async function GET(req: NextRequest) {
       },
       {
         headers: {
-          "Cache-Control": "public, s-maxage=60, stale-while-revalidate=300",
+          "Cache-Control": "public, max-age=300, s-maxage=900, stale-while-revalidate=1800",
         },
       }
     );
