@@ -5,10 +5,13 @@ export const dynamic = "force-dynamic";
 
 export async function GET(request: Request) {
   const { searchParams } = new URL(request.url);
-  const q = searchParams.get("q")?.trim();
+  const q = searchParams.get("q")?.trim().toLowerCase().slice(0, 100);
 
   if (!q || q.length < 2) {
-    return NextResponse.json({ results: [] });
+    return NextResponse.json(
+      { results: [] },
+      { headers: { "Cache-Control": "public, max-age=60, s-maxage=300" } }
+    );
   }
 
   try {
@@ -38,7 +41,7 @@ export async function GET(request: Request) {
       { results },
       {
         headers: {
-          "Cache-Control": "public, s-maxage=300, stale-while-revalidate=600",
+          "Cache-Control": "public, max-age=120, s-maxage=300, stale-while-revalidate=600",
         },
       }
     );
