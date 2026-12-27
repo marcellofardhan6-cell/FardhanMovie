@@ -3,11 +3,11 @@ import { getTitleLogo } from "@/lib/tmdb";
 
 export async function GET(req: NextRequest) {
   const { searchParams } = new URL(req.url);
-  const id = searchParams.get("id");
+  const id = searchParams.get("id")?.trim();
   const type = searchParams.get("type") === "tv" ? "tv" : "movie";
 
-  if (!id) {
-    return NextResponse.json({ error: "Missing id parameter" }, { status: 400 });
+  if (!id || !/^\d+$/.test(id)) {
+    return NextResponse.json({ error: "Invalid or missing id parameter" }, { status: 400 });
   }
 
   try {
@@ -16,7 +16,7 @@ export async function GET(req: NextRequest) {
       { logoPath },
       {
         headers: {
-          "Cache-Control": "public, s-maxage=86400, stale-while-revalidate=43200",
+          "Cache-Control": "public, max-age=3600, s-maxage=86400, stale-while-revalidate=43200",
         },
       }
     );
