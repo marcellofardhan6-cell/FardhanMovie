@@ -11,12 +11,13 @@ import {
 export async function GET(request: NextRequest) {
   const { searchParams } = new URL(request.url);
   const type = searchParams.get("type") || "movie";
-  const page = parseInt(searchParams.get("page") || "1", 10);
+  const parsedPage = parseInt(searchParams.get("page") || "1", 10);
+  const page = Number.isFinite(parsedPage) ? Math.min(500, Math.max(1, parsedPage)) : 1;
   const genre = searchParams.get("genre") || undefined;
   const year = searchParams.get("year") || undefined;
   const country = searchParams.get("country") || undefined;
   const sort = searchParams.get("sort") || undefined;
-  const q = searchParams.get("q") || undefined;
+  const q = searchParams.get("q")?.trim().slice(0, 100) || undefined;
   const media = (searchParams.get("media") as "all" | "movie" | "tv" | null) || "all";
 
   try {
@@ -142,7 +143,7 @@ export async function GET(request: NextRequest) {
       },
       {
         headers: {
-          "Cache-Control": "public, s-maxage=1800, stale-while-revalidate=900",
+          "Cache-Control": "public, max-age=300, s-maxage=1800, stale-while-revalidate=900",
         },
       }
     );
